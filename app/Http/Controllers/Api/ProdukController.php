@@ -11,29 +11,25 @@ class ProdukController extends Controller
 {
     /**
      * Menampilkan daftar produk aktif
-     * beserta varian dan harga aktif.
+     * beserta varian dan seluruh harga aktif (ecer dan grosir).
      */
     public function index(Request $request)
     {
-        $bolehLihatGrosir = $this->bolehLihatHargaGrosir($request);
-
         $produk = Produk::query()
             ->where('status_aktif', true)
             ->with([
-                'varian' => function ($query) use ($bolehLihatGrosir) {
+                'varian' => function ($query) {
                     $query
                         ->where('status_aktif', true)
                         ->with([
-                            'daftarHarga' => function ($query) use ($bolehLihatGrosir) {
-                                $query->where('status_aktif', true)
-                                    ->when(!$bolehLihatGrosir, function ($harga) {
-                                        $harga->where('jenis_harga', 'ecer');
-                                    });
+                            'daftarHarga' => function ($query) {
+                                $query->where('status_aktif', true);
                             },
                         ]);
                 },
             ])
             ->get();
+
         $this->tambahkanInfoCampaign($produk);
 
         return response()->json([
@@ -44,24 +40,19 @@ class ProdukController extends Controller
 
     /**
      * Menampilkan detail satu produk aktif
-     * beserta varian dan harga aktif.
+     * beserta varian dan seluruh harga aktif (ecer dan grosir).
      */
     public function show(Request $request, $id)
     {
-        $bolehLihatGrosir = $this->bolehLihatHargaGrosir($request);
-
         $produk = Produk::query()
             ->where('status_aktif', true)
             ->with([
-                'varian' => function ($query) use ($bolehLihatGrosir) {
+                'varian' => function ($query) {
                     $query
                         ->where('status_aktif', true)
                         ->with([
-                            'daftarHarga' => function ($query) use ($bolehLihatGrosir) {
-                                $query->where('status_aktif', true)
-                                    ->when(!$bolehLihatGrosir, function ($harga) {
-                                        $harga->where('jenis_harga', 'ecer');
-                                    });
+                            'daftarHarga' => function ($query) {
+                                $query->where('status_aktif', true);
                             },
                         ]);
                 },
@@ -81,7 +72,6 @@ class ProdukController extends Controller
             'data' => $produk,
         ], 200);
     }
-
 
     /** Menempelkan satu Campaign aktif per varian untuk kebutuhan tampilan harga ecer. */
     private function tambahkanInfoCampaign($produkList): void
@@ -112,14 +102,5 @@ class ProdukController extends Controller
                 ] : null);
             }
         }
-    }
-
-    private function bolehLihatHargaGrosir(Request $request): bool
-    {
-        $pengguna = $request->user('sanctum');
-
-        return $pengguna !== null
-            && in_array($pengguna->jenis_pelanggan, ['toko', 'horeca'], true)
-            && $pengguna->status_verifikasi === 'disetujui';
     }
 }

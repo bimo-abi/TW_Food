@@ -1,0 +1,84 @@
+/*
+ * TWFOOD Public Website — supplemental mobile responsiveness
+ * Loaded AFTER layout.css.
+ */
+
+html,
+body {
+    max-width: 100%;
+}
+
+body {
+    overflow-x: clip;
+}
+
+@media (max-width: 650px) {
+    .container {
+        width: min(92%, 1180px);
+    }
+
+    .content-card {
+        padding: 18px;
+    }
+
+    .tw-footer {
+        padding-inline: 6vw;
+    }
+
+    .tw-footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .tw-nav {
+        gap: 8px;
+    }
+
+    .tw-logo {
+        min-width: 0;
+        gap: 8px;
+    }
+
+    .tw-logo img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .tw-logo b {
+        font-size: 15px;
+    }
+
+    .tw-logo small {
+        font-size: 7.5px;
+    }
+
+    /* Keep the download action available on phones. */
+    .tw-nav-actions {
+        order: 4;
+        flex: 1 0 100%;
+        width: 100%;
+        justify-content: flex-end;
+        margin-left: 0;
+        padding-top: 4px;
+    }
+
+    .tw-nav-actions .tw-btn {
+        display: inline-flex;
+        padding: 8px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .tw-mobile-toggle {
+        order: 3;
+    }
+
+    .tw-menu {
+        order: 5;
+    }
+
+    .tw-theme-toggle {
+        min-height: 36px;
+    }
+}

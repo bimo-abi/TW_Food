@@ -1,0 +1,186 @@
+/*
+ * TWFOOD Admin — supplemental mobile responsiveness
+ * Loaded AFTER admin-enhancements.css.
+ * Desktop rules are intentionally not overridden.
+ */
+
+.admin-wrapper,
+.main-content,
+.page-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.page-content {
+    overflow-x: clip;
+}
+
+.page-content > *,
+.page-content .row > [class*="col-"] {
+    min-width: 0;
+}
+
+.main-content .table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+}
+
+.main-content .table-responsive > .table {
+    margin-bottom: 0;
+}
+
+.main-content .card-header {
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+.main-content .card-header > * {
+    min-width: 0;
+}
+
+.main-content .form-control,
+.main-content .form-select,
+.main-content textarea,
+.main-content input[type="file"] {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.main-content canvas,
+.main-content svg {
+    max-width: 100%;
+}
+
+.main-content .pagination {
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        margin-left: 0 !important;
+    }
+
+    .topbar-heading {
+        min-width: 0;
+    }
+
+    .topbar-heading h3 {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .page-content {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 560px) {
+    .topbar {
+        gap: 10px;
+    }
+
+    .topbar-heading {
+        width: 100%;
+    }
+
+    .topbar-heading h3 {
+        font-size: clamp(1rem, 4vw, 1.15rem);
+        line-height: 1.35;
+    }
+
+    .topbar-user {
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px !important;
+    }
+
+    .topbar-user-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .topbar-user form {
+        flex: 0 0 auto;
+        margin-left: auto !important;
+    }
+
+    .topbar-user .logout-button {
+        min-height: 36px;
+        padding: 7px 10px;
+        white-space: nowrap;
+    }
+
+    .page-content {
+        padding: 12px !important;
+    }
+
+    .main-content .card-body {
+        padding: 1rem;
+    }
+
+    .main-content .card-header {
+        align-items: flex-start;
+        padding: .85rem 1rem;
+    }
+
+    .main-content .table-responsive > .table {
+        width: max-content;
+        min-width: 100%;
+    }
+
+    .main-content .status-switch-form {
+        max-width: 100%;
+    }
+
+    .refund-index-page .refund-pagination {
+        justify-content: flex-start;
+        overflow-x: auto;
+    }
+
+    .refund-index-page .refund-pagination .pagination {
+        flex-wrap: nowrap;
+    }
+
+    .refund-detail-page .refund-form-actions {
+        justify-content: stretch;
+    }
+
+    .refund-detail-page .refund-form-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .topbar-user .logout-button {
+        padding-inline: 8px;
+        font-size: .8rem;
+    }
+
+    .theme-switch {
+        gap: 1px;
+        padding: 3px;
+    }
+
+    .theme-option {
+        width: 29px;
+        height: 29px;
+    }
+
+    .page-content {
+        padding: 10px !important;
+    }
+}

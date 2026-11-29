@@ -1,4 +1,4 @@
-{{-- resources/views/home.blade.php  (VERSI FINAL) --}}
+{{-- resources/views/home.blade.php (VERSI FINAL) --}}
 @extends('layouts.public')
 
 @section('title', 'TWFood')
@@ -22,28 +22,29 @@
 
         $kunciUnggulan = ['kaldu jamur tiram', 'kecap jamur tiram', 'kerupuk jamur tiram'];
         $unggulan = collect($kunciUnggulan)
-            ->map(fn ($kunci) => $produk->first(
-                fn ($p) => str_contains(strtolower($p->nama_produk), $kunci)
+            ->map(fn($kunci) => $produk->first(
+                fn($p) => str_contains(strtolower($p->nama_produk), $kunci)
             ))
             ->filter()
             ->values();
 
         // Kalau ada yang tidak ketemu, lengkapi dengan produk lain sampai 3
         if ($unggulan->count() < 3) {
-            $unggulan = $unggulan->concat($produk->reject(fn ($p) => $unggulan->contains($p)))->take(3);
+            $unggulan = $unggulan->concat($produk->reject(fn($p) => $unggulan->contains($p)))->take(3);
         }
 
         $fotoUnggulan = [
-            'kaldu'   => ['kaldu-jamur-tiram-shitake.jpg'],
-            'kecap'   => ['kecap-jamur-tiram.jpg'],
+            'kaldu' => ['kaldu-jamur-tiram-shitake.jpg'],
+            'kecap' => ['kecap-jamur-tiram.jpg'],
             'kerupuk' => ['kerupuk-jamur-tiram.jpg'],
         ];
 
         // Foto hero: public/images/foto-beranda.jpg
         $heroFoto = $fotoPublik(['foto-beranda.jpg', 'Foto-beranda.jpg', 'hero-twfood.jpg']);
         $produkPertama = $produk->first();
-        if (!$heroFoto && $produkPertama && $produkPertama->foto_produk
-            && file_exists(public_path('storage/' . $produkPertama->foto_produk))) {
+        if (!$heroFoto && $produkPertama && !empty($produkPertama->foto_produk)) {
+            $heroFoto = asset('storage/' . ltrim($produkPertama->foto_produk, '/'));
+        } {
             $heroFoto = asset('storage/' . $produkPertama->foto_produk);
         }
     @endphp
@@ -110,21 +111,26 @@
                 @php
                     // Kategori (Produk belum punya kolom kategori, jadi kosong dulu)
                     $k = data_get($item, 'kategori.nama');
-                    if (!is_string($k)) { $k = data_get($item, 'kategori'); }
+                    if (!is_string($k)) {
+                        $k = data_get($item, 'kategori');
+                    }
                     $kategori = is_string($k) ? $k : '';
 
                     // Foto: 1) dari public/images sesuai nama produk
                     $fotoItem = null;
                     foreach ($fotoUnggulan as $kunci => $daftarFile) {
                         if (str_contains(strtolower($item->nama_produk), $kunci)) {
-                            $fotoItem = $fotoPublik($daftarFile);
-                            break;
+                            $fotoItem = !empty($item->foto_produk)
+                                ? asset('storage/' . ltrim($item->foto_produk, '/'))
+                                : null;
                         }
                     }
 
                     //       2) kalau tidak ada, foto upload dari admin (hanya jika file-nya benar-benar ada)
-                    if (!$fotoItem && $item->foto_produk
-                        && file_exists(public_path('storage/' . $item->foto_produk))) {
+                    if (
+                        !$fotoItem && $item->foto_produk
+                        && file_exists(public_path('storage/' . $item->foto_produk))
+                    ) {
                         $fotoItem = asset('storage/' . $item->foto_produk);
                     }
                 @endphp

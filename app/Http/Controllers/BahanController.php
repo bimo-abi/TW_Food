@@ -11,7 +11,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Kaldu Jamur Tiram dan Shitake',
                 'kategori'  => 'Bumbu',
-                'foto'      => 'kaldu-jamur-tiram-shitake.jpg',
+                'foto'      => 'products/kaldu-jamur-tiram-shitake.png',
                 'bahan'     => ['Ekstrak jamur tiram', 'Ekstrak jamur Shitake', 'Seledri', 'Soya', 'Bawang bombay', 'Bawang merah', 'Bawang Putih', 'Merica', 'Garam'],
                 'ket_bahan' => null,
                 'simpan'    => '±14 bulan',
@@ -20,7 +20,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Kaldu Jamur Tiram MPASI',
                 'kategori'  => 'Bumbu',
-                'foto'      => 'kaldu-jamur-tiram-mpasi.jpg',
+                'foto'      => 'products/j1Mt36hScuHg96SIamD9eIN12RFTtLO6PI2b6Eaz.png',
                 'bahan'     => ['Ekstrak jamur tiram', 'Udang'],
                 'ket_bahan' => null,
                 'simpan'    => 'Lihat label kemasan',
@@ -29,7 +29,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Kecap Jamur Tiram',
                 'kategori'  => 'Bumbu',
-                'foto'      => 'kecap-jamur-tiram.jpg',
+                'foto'      => 'products/kecap-jamur-tiram.png',
                 'bahan'     => ['Fermentasi jamur tiram', 'Rempah asli Indonesia', 'Gula merah', 'Wijen'],
                 'ket_bahan' => null,
                 'simpan'    => '±14 bulan',
@@ -38,7 +38,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Jamur Tiram Krispi',
                 'kategori'  => 'Camilan',
-                'foto'      => 'jamur-tiram-krispi.jpg',
+                'foto'      => 'products/jamur-tiram-krispi.png',
                 'bahan'     => [],
                 'ket_bahan' => 'Daftar bahan belum tercantum di katalog. Lihat label kemasan.',
                 'simpan'    => '±14 bulan',
@@ -47,7 +47,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Stik Jantung Pisang',
                 'kategori'  => 'Camilan',
-                'foto'      => 'stik-jantung-pisang.jpg',
+                'foto'      => 'products/stik-jantung-pisang.png',
                 'bahan'     => ['Jantung pisang', 'Tepung beras', 'Rempah', 'Kaldu jamur'],
                 'ket_bahan' => null,
                 'simpan'    => '±14 bulan',
@@ -56,7 +56,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Abon Jamur Tiram',
                 'kategori'  => 'Camilan',
-                'foto'      => 'abon-jamur-tiram.jpg',
+                'foto'      => 'products/abon-jamur-tiram.png',
                 'bahan'     => ['Jamur tiram', 'Jamur Shitake'],
                 'ket_bahan' => null,
                 'simpan'    => '±14 bulan',
@@ -65,7 +65,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Kerupuk Jamur Tiram',
                 'kategori'  => 'Camilan',
-                'foto'      => 'kerupuk-jamur-tiram.jpg',
+                'foto'      => 'products/kerupuk-jamur-tiram.png',
                 'bahan'     => ['Jamur tiram', 'Tepung tapioka', 'Rempah'],
                 'ket_bahan' => null,
                 'simpan'    => '±14 bulan',
@@ -74,7 +74,7 @@ class BahanController extends Controller
             [
                 'nama'      => 'Mie Instan Jamur Tiram',
                 'kategori'  => 'Mie Instan',
-                'foto'      => 'mie-instan-jamur-tiram.jpg',
+                'foto'      => 'products/mie-instan-jamur-tiram.png',
                 'bahan'     => ['Tepung tapioka', 'Tepung jamur', 'Bumbu daun kelor segar', 'Telur', 'Bumbu pelengkap'],
                 'ket_bahan' => null,
                 'simpan'    => '±18 bulan',

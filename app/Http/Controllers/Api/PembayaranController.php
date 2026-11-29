@@ -270,29 +270,7 @@ class PembayaranController extends Controller
                  * BAGIAN C: VALIDASI DAN PERHITUNGAN DP
                  */
                 if ($jenisPembayaran === 'dp') {
-                    $pelangganDiizinkan = in_array(
-                        $pengguna->jenis_pelanggan,
-                        ['toko', 'horeca'],
-                        true
-                    );
 
-                    $pelangganTerverifikasi =
-                        $pengguna->status_verifikasi === 'disetujui';
-
-                    if (
-                        !$pelangganDiizinkan ||
-                        !$pelangganTerverifikasi
-                    ) {
-                        return [
-                            'error' => 'DP hanya tersedia untuk pelanggan Toko atau Horeca yang telah terverifikasi.',
-                            'status' => 403,
-                        ];
-                    }
-
-                    /*
-                     * Ambil pengaturan dari mitra aktif.
-                     * Tidak memilih pengaturan secara sembarang.
-                     */
                     $pengaturanMitra = PengaturanMitra::whereHas(
                         'pengguna',
                         function ($query) {
@@ -339,7 +317,7 @@ class PembayaranController extends Controller
                     );
 
                     if (
-                        $dasarTagihan <
+                        $nominalDP <
                         (int) $pengaturan->minimal_nominal_dp
                     ) {
                         return [

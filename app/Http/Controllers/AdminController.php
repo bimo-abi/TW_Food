@@ -89,7 +89,7 @@ class AdminController extends Controller
     private function produkTerlaris()
     {
         return DetailPesanan::query()
-            ->select('nama_produk_saat_pesan', DB::raw('SUM(detail_pesanan.jumlah) as total_terjual'))
+            ->select('nama_produk_saat_pesan', DB::raw('SUM(tr_detail_pesanan.jumlah) as total_terjual'))
             ->whereHas('pesanan.pembayaran', function ($query) {
                 $query->where('status_pembayaran', 'paid');
             })

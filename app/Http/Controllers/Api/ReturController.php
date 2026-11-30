@@ -191,16 +191,16 @@ class ReturController extends Controller
                         $statusReturSudahDisetujui
                     ));
 
-                    $jumlahSebelumnya = (int) DB::table('detail_retur')
-                        ->join('retur', 'retur.id_retur', '=', 'detail_retur.id_retur')
-                        ->where('retur.id_pesanan', $pesanan->id_pesanan)
-                        ->where('detail_retur.id_detail_pesanan', $idDetail)
-                        ->whereIn('retur.status_retur', $statusReturPenghitung)
+                    $jumlahSebelumnya = (int) DB::table('tr_detail_retur')
+                        ->join('tr_retur', 'tr_retur.id_retur', '=', 'tr_detail_retur.id_retur')
+                        ->where('tr_retur.id_pesanan', $pesanan->id_pesanan)
+                        ->where('tr_detail_retur.id_detail_pesanan', $idDetail)
+                        ->whereIn('tr_retur.status_retur', $statusReturPenghitung)
                         ->sum(DB::raw(
                             'CASE '
-                            . 'WHEN retur.status_retur IN (' . $statusDisetujuiSql . ') '
-                            . 'THEN COALESCE(detail_retur.jumlah_disetujui, detail_retur.jumlah_diminta, detail_retur.jumlah_diretur) '
-                            . 'ELSE COALESCE(detail_retur.jumlah_diminta, detail_retur.jumlah_diretur) '
+                            . 'WHEN tr_retur.status_retur IN (' . $statusDisetujuiSql . ') '
+                            . 'THEN COALESCE(tr_detail_retur.jumlah_disetujui, tr_detail_retur.jumlah_diminta, tr_detail_retur.jumlah_diretur) '
+                            . 'ELSE COALESCE(tr_detail_retur.jumlah_diminta, tr_detail_retur.jumlah_diretur) '
                             . 'END'
                         ));
 

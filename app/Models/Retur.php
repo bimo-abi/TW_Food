@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Retur extends Model
 {
-    protected $table = 'retur';
+    protected $table = 'tr_retur';
 
     protected $primaryKey = 'id_retur';
 

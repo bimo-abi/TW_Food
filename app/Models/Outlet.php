@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Outlet extends Model
 {
-    protected $table = 'outlet';
+    protected $table = 'tm_outlet';
 
     protected $primaryKey = 'id_outlet';
 

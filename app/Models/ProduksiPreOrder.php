@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProduksiPreOrder extends Model
 {
-    protected $table = 'produksi_pre_order';
+    protected $table = 'tr_produksi_pre_order';
 
     protected $primaryKey = 'id_produksi_pre_order';
 

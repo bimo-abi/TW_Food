@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notifikasi extends Model
 {
-    protected $table = 'notifikasi';
+    protected $table = 'tr_notifikasi';
 
     protected $primaryKey = 'id_notifikasi';
 

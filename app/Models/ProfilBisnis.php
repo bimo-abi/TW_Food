@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProfilBisnis extends Model
 {
-    protected $table = 'profil_bisnis';
+    protected $table = 'tm_profil_bisnis';
 
     protected $primaryKey = 'id_profil_bisnis';
 

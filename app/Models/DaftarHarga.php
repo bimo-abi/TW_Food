@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DaftarHarga extends Model
 {
-    protected $table = 'daftar_harga';
+    protected $table = 'tm_daftar_harga';
 
     protected $primaryKey = 'id_daftar_harga';
 

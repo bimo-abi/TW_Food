@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class TransaksiKeuangan extends Model
 {
-    protected $table = 'transaksi_keuangan';
+    protected $table = 'tr_transaksi_keuangan';
 
     protected $primaryKey = 'id_transaksi_keuangan';
 

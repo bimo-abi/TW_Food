@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class DetailPesanan extends Model
 {
-    protected $table = 'detail_pesanan';
+    protected $table = 'tr_detail_pesanan';
 
     protected $primaryKey = 'id_detail_pesanan';
 

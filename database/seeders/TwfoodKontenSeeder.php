@@ -11,7 +11,7 @@ class TwfoodKontenSeeder extends Seeder
 {
     public function run(): void
     {
-        $kategori = DB::table('kategori_konten')->pluck('id_kategori', 'slug');
+        $kategori = DB::table('tm_kategori_konten')->pluck('id_kategori', 'slug');
 
         $idKategori = fn (string $slug) => $kategori[$slug]
             ?? throw new RuntimeException("Slug '{$slug}' tidak ditemukan di kategori_konten.");

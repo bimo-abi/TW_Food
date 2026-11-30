@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DetailRetur extends Model
 {
-    protected $table = 'detail_retur';
+    protected $table = 'tr_detail_retur';
 
     protected $primaryKey = 'id_detail_retur';
 

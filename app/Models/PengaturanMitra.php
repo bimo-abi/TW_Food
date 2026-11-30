@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PengaturanMitra extends Model
 {
-    protected $table = 'pengaturan_mitra';
+    protected $table = 'tm_pengaturan_mitra';
 
     protected $primaryKey = 'id_pengaturan';
 

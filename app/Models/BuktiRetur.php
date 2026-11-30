@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BuktiRetur extends Model
 {
-    protected $table = 'bukti_retur';
+    protected $table = 'tr_bukti_retur';
 
     protected $primaryKey = 'id_bukti_retur';
 

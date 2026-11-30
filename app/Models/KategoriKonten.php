@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class KategoriKonten extends Model
 {
-    protected $table = 'kategori_konten';
+    protected $table = 'tm_kategori_konten';
 
     protected $primaryKey = 'id_kategori';
 

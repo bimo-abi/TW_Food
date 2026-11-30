@@ -35,7 +35,7 @@ class AdminKontenBerandaController extends Controller
             'id_kategori' => [
                 'required',
                 'integer',
-                Rule::exists('kategori_konten', 'id_kategori')
+                Rule::exists('tm_kategori_konten', 'id_kategori')
                     ->where('status_aktif', true),
             ],
             'judul' => ['required', 'string', 'max:150'],
@@ -92,7 +92,7 @@ class AdminKontenBerandaController extends Controller
             'id_kategori' => [
                 'required',
                 'integer',
-                Rule::exists('kategori_konten', 'id_kategori')
+                Rule::exists('tm_kategori_konten', 'id_kategori')
                     ->where(function ($query) use ($konten) {
                         $query->where('status_aktif', true)
                             ->orWhere(

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PercobaanRefund extends Model
 {
-    protected $table = 'percobaan_refund';
+    protected $table = 'tr_percobaan_refund';
 
     protected $primaryKey = 'id_percobaan_refund';
 

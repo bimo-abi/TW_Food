@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Refund extends Model
 {
-    protected $table = 'refund';
+    protected $table = 'tr_refund';
 
     protected $primaryKey = 'id_refund';
 

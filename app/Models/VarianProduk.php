@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class VarianProduk extends Model
 {
-    protected $table = 'varian_produk';
+    protected $table = 'tm_varian_produk';
 
     protected $primaryKey = 'id_varian';
 

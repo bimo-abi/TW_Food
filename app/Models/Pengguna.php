@@ -10,7 +10,7 @@ class Pengguna extends Authenticatable
 {
     use HasApiTokens, Notifiable;
 
-    protected $table = 'pengguna';
+    protected $table = 'tm_pengguna';
 
     protected $primaryKey = 'id_pengguna';
 

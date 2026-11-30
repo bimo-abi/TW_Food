@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ResepProduk extends Model
 {
-    protected $table = 'resep_produk';
+    protected $table = 'tm_resep_produk';
 
     protected $primaryKey = 'id_resep_produk';
 

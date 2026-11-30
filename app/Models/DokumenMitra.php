@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DokumenMitra extends Model
 {
-    protected $table = 'dokumen_mitra';
+    protected $table = 'tm_dokumen_mitra';
 
     protected $primaryKey = 'id_dokumen_mitra';
 

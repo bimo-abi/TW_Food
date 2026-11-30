@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class JamOperasionalOutlet extends Model
 {
-    protected $table = 'jam_operasional_outlet';
+    protected $table = 'tm_jam_operasional_outlet';
 
     protected $primaryKey = 'id_jam_operasional';
 

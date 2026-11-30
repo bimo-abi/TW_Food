@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pembayaran extends Model
 {
-    protected $table = 'pembayaran';
+    protected $table = 'tr_pembayaran';
 
     protected $primaryKey = 'id_pembayaran';
 

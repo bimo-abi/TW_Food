@@ -29,7 +29,7 @@ class AdminKategoriKontenController extends Controller
                 'required',
                 'string',
                 'max:100',
-                'unique:kategori_konten,nama_kategori',
+                'unique:tm_kategori_konten,nama_kategori',
             ],
             'deskripsi' => ['nullable', 'string'],
         ]);
@@ -60,7 +60,7 @@ class AdminKategoriKontenController extends Controller
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('kategori_konten', 'nama_kategori')
+                Rule::unique('tm_kategori_konten', 'nama_kategori')
                     ->ignore($kategori->id_kategori, 'id_kategori'),
             ],
             'deskripsi' => ['nullable', 'string'],

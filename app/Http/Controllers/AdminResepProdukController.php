@@ -38,7 +38,7 @@ class AdminResepProdukController extends Controller
 
         $data = $request->validate(
             [
-                'id_produk' => ['required', 'integer', 'exists:produk,id_produk'],
+                'id_produk' => ['required', 'integer', 'exists:tm_produk,id_produk'],
                 'jumlah' => ['required', 'string', 'min:1', 'max:100'],
             ],
             [

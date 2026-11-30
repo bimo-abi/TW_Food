@@ -17,7 +17,7 @@ class LaporanFilterRequest extends FormRequest
         return [
             'tanggal_mulai' => ['nullable', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
-            'id_outlet' => ['nullable', 'integer', 'exists:outlet,id_outlet'],
+            'id_outlet' => ['nullable', 'integer', 'exists:tm_outlet,id_outlet'],
             'jenis_pembayaran' => ['nullable', 'in:penuh,dp,pelunasan'],
             'status_pesanan' => ['nullable', 'in:menunggu_pembayaran,sedang_diproses,siap_diambil,siap_dikirim,dalam_pengiriman,diterima,dibatalkan'],
             'jenis_pemenuhan' => ['nullable', 'in:reguler,pre_order'],

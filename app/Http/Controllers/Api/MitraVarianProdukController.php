@@ -57,7 +57,7 @@ class MitraVarianProdukController extends Controller
             'nama_varian' => [
                 'required', 'string', 'min:1', 'max:100',
                 'regex:/^[\pL\pN\s]+$/u',
-                Rule::unique('varian_produk', 'nama_varian')->where(
+                Rule::unique('tm_varian_produk', 'nama_varian')->where(
                     fn ($query) => $query->where('id_produk', $produk->id_produk)
                 ),
             ],
@@ -96,7 +96,7 @@ class MitraVarianProdukController extends Controller
             'nama_varian' => [
                 'required', 'string', 'min:1', 'max:100',
                 'regex:/^[\pL\pN\s]+$/u',
-                Rule::unique('varian_produk', 'nama_varian')
+                Rule::unique('tm_varian_produk', 'nama_varian')
                     ->where(fn ($query) => $query->where('id_produk', $varian->id_produk))
                     ->ignore($varian->id_varian, 'id_varian'),
             ],
@@ -295,7 +295,7 @@ class MitraVarianProdukController extends Controller
 
     private function validasiHarga(Request $request, VarianProduk $varian, ?DaftarHarga $hargaLama = null): array
     {
-        $unique = Rule::unique('daftar_harga', 'jenis_harga')
+        $unique = Rule::unique('tm_daftar_harga', 'jenis_harga')
             ->where(fn ($query) => $query->where('id_varian', $varian->id_varian));
         if ($hargaLama) {
             $unique->ignore($hargaLama->id_daftar_harga, 'id_daftar_harga');

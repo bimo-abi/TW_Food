@@ -59,7 +59,7 @@ class AdminDaftarHargaController extends Controller
                     'required',
                     'in:ecer,grosir',
 
-                    Rule::unique('daftar_harga', 'jenis_harga')
+                    Rule::unique('tm_daftar_harga', 'jenis_harga')
                         ->where(function ($query) use ($idVarian) {
                             return $query->where(
                                 'id_varian',
@@ -194,7 +194,7 @@ class AdminDaftarHargaController extends Controller
                     'required',
                     'in:ecer,grosir',
 
-                    Rule::unique('daftar_harga', 'jenis_harga')
+                    Rule::unique('tm_daftar_harga', 'jenis_harga')
                         ->where(function ($query) use ($harga) {
                             return $query->where(
                                 'id_varian',

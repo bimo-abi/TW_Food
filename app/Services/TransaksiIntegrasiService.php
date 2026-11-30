@@ -542,7 +542,7 @@ class TransaksiIntegrasiService
         $ids = collect([$pesanan->id_pengguna]);
         // Notifikasi in-app tetap dikirim ke seluruh Mitra aktif,
         // tanpa mensyaratkan baris pengaturan_mitra.
-        $idMitra = DB::table('pengguna')
+        $idMitra = DB::table('tm_pengguna')
             ->where('peran', 'mitra')
             ->where('status_aktif', true)
             ->pluck('id_pengguna');

@@ -511,7 +511,7 @@ class AdminPesananController extends Controller
         // Notifikasi in-app ditujukan kepada seluruh akun Mitra aktif.
         // Jangan bergantung pada pengaturan_mitra karena akun Mitra dapat aktif
         // meskipun belum memiliki preferensi/pengaturan operasional.
-        $idMitra = DB::table('pengguna')
+        $idMitra = DB::table('tm_pengguna')
             ->where('peran', 'mitra')
             ->where('status_aktif', true)
             ->pluck('id_pengguna');

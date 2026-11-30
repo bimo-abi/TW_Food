@@ -105,7 +105,7 @@ class AdminJamOperasionalOutletController extends Controller
                     'sabtu',
                     'minggu',
                 ]),
-                Rule::unique('jam_operasional_outlet', 'hari')
+                Rule::unique('tm_jam_operasional_outlet', 'hari')
                     ->where(function ($query) use ($outlet) {
                         return $query->where(
                             'id_outlet',
@@ -237,7 +237,7 @@ class AdminJamOperasionalOutletController extends Controller
                     'minggu',
                 ]),
                 Rule::unique(
-                    'jam_operasional_outlet',
+                    'tm_jam_operasional_outlet',
                     'hari'
                 )
                     ->where(function ($query) use (

@@ -118,7 +118,7 @@ class PromosiController extends Controller
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'varian' => ['required', 'array', 'min:1'],
-            'varian.*' => ['required', 'integer', 'distinct', 'exists:varian_produk,id_varian'],
+            'varian.*' => ['required', 'integer', 'distinct', 'exists:tm_varian_produk,id_varian'],
             'diskon' => ['required', 'array'],
             'diskon.*' => ['required', 'numeric', 'gt:0', 'lte:100'],
         ], [
@@ -144,9 +144,9 @@ class PromosiController extends Controller
         $ids = array_values(array_unique(array_map('intval', $idVarian)));
         sort($ids);
         // Lock urutan varian yang konsisten untuk mengurangi risiko race saat dua admin menyimpan bersamaan.
-        DB::table('varian_produk')->whereIn('id_varian', $ids)->orderBy('id_varian')->lockForUpdate()->get();
-        $bentrok = DB::table('promosi_varian as pv')
-            ->join('promosi as p', 'p.id_promosi', '=', 'pv.id_promosi')
+        DB::table('tm_varian_produk')->whereIn('id_varian', $ids)->orderBy('id_varian')->lockForUpdate()->get();
+        $bentrok = DB::table('tm_promosi_varian as pv')
+            ->join('tm_promosi as p', 'p.id_promosi', '=', 'pv.id_promosi')
             ->whereIn('pv.id_varian', $ids)->where('p.status_aktif', true)
             ->whereDate('p.tanggal_mulai', '<=', $selesai)
             ->whereDate('p.tanggal_selesai', '>=', $mulai)
@@ -166,9 +166,9 @@ class PromosiController extends Controller
 
     private function daftarVarian()
     {
-        return DB::table('varian_produk as v')
-            ->join('produk as p', 'p.id_produk', '=', 'v.id_produk')
-            ->join('daftar_harga as h', function ($join) {
+        return DB::table('tm_varian_produk as v')
+            ->join('tm_produk as p', 'p.id_produk', '=', 'v.id_produk')
+            ->join('tm_daftar_harga as h', function ($join) {
                 $join->on('h.id_varian', '=', 'v.id_varian')->where('h.jenis_harga', '=', 'ecer')->where('h.status_aktif', '=', 1);
             })
             ->where('v.status_aktif', true)->where('p.status_aktif', true)

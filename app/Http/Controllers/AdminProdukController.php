@@ -50,7 +50,7 @@ class AdminProdukController extends Controller
                     'min:3',
                     'max:150',
                     'regex:/^[\p{L}\s]+$/u',
-                    'unique:produk,nama_produk',
+                    'unique:tm_produk,nama_produk',
                 ],
 
                 'deskripsi' => [
@@ -168,7 +168,7 @@ class AdminProdukController extends Controller
                     'min:3',
                     'max:150',
                     'regex:/^[\p{L}\s]+$/u',
-                    Rule::unique('produk', 'nama_produk')
+                    Rule::unique('tm_produk', 'nama_produk')
                         ->ignore(
                             $produk->id_produk,
                             'id_produk'

@@ -282,7 +282,7 @@ class ReturController extends Controller
 
                 // Kirim notifikasi in-app ke seluruh akun Mitra aktif,
                 // termasuk Mitra yang belum memiliki baris pengaturan_mitra.
-                $idMitraAktif = DB::table('pengguna')
+                $idMitraAktif = DB::table('tm_pengguna')
                     ->where('peran', 'mitra')
                     ->where('status_aktif', true)
                     ->pluck('id_pengguna');

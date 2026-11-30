@@ -72,7 +72,7 @@ class MitraProdukController extends Controller
         $data = $request->validate([
             'nama_produk' => [
                 'required', 'string', 'min:3', 'max:150',
-                'regex:/^[\p{L}\s]+$/u', 'unique:produk,nama_produk',
+                'regex:/^[\p{L}\s]+$/u', 'unique:tm_produk,nama_produk',
             ],
             'deskripsi' => [
                 'nullable', 'string', 'max:5000',
@@ -112,7 +112,7 @@ class MitraProdukController extends Controller
             'nama_produk' => [
                 'required', 'string', 'min:3', 'max:150',
                 'regex:/^[\p{L}\s]+$/u',
-                Rule::unique('produk', 'nama_produk')->ignore($produk->id_produk, 'id_produk'),
+                Rule::unique('tm_produk', 'nama_produk')->ignore($produk->id_produk, 'id_produk'),
             ],
             'deskripsi' => [
                 'nullable', 'string', 'max:5000',

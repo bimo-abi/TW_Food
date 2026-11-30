@@ -49,21 +49,21 @@ class PesananController extends Controller
                 'required_if:jenis_pesanan,delivery',
                 'nullable',
                 'integer',
-                'exists:alamat,id_alamat',
+                'exists:tm_alamat,id_alamat',
             ],
             'id_outlet' => [
                 'required_if:jenis_pesanan,pickup',
                 'nullable',
                 'integer',
-                'exists:outlet,id_outlet',
+                'exists:tm_outlet,id_outlet',
             ],
             'catatan' => ['nullable', 'string', 'max:1000'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.id_varian' => [
-                'required', 'integer', 'distinct', 'exists:varian_produk,id_varian',
+                'required', 'integer', 'distinct', 'exists:tm_varian_produk,id_varian',
             ],
             'items.*.id_daftar_harga' => [
-                'required', 'integer', 'exists:daftar_harga,id_daftar_harga',
+                'required', 'integer', 'exists:tm_daftar_harga,id_daftar_harga',
             ],
             'items.*.jumlah' => [
                 'required', 'integer', 'min:1', 'max:65535',
@@ -272,8 +272,8 @@ class PesananController extends Controller
                 $diskonPerUnit = 0;
                 $diskonItem = 0;
                 if ($daftarHarga->jenis_harga === 'ecer') {
-                    $campaign = DB::table('promosi_varian as pv')
-                        ->join('promosi as p', 'p.id_promosi', '=', 'pv.id_promosi')
+                    $campaign = DB::table('tm_promosi_varian as pv')
+                        ->join('tm_promosi as p', 'p.id_promosi', '=', 'pv.id_promosi')
                         ->where('pv.id_varian', $varian->id_varian)
                         ->where('p.status_aktif', true)
                         ->whereDate('p.tanggal_mulai', '<=', today())

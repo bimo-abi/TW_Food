@@ -15,7 +15,7 @@ class LaporanService
 {
     public function orders(array $f): Builder
     {
-        return DB::table('pesanan as p')
+        return DB::table('tr_pesanan as p')
             ->whereBetween('p.created_at', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
             ->when($f['id_outlet'] ?? null, fn ($q, $id) => $q->where('p.id_outlet', $id))
             ->when($f['status_pesanan'] ?? null, fn ($q, $v) => $q->where('p.status_pesanan', $v))
@@ -30,8 +30,8 @@ class LaporanService
         $discount = (int) (clone $active)->sum('p.diskon');
         $net = max(0, $gross - $discount);
         $count = (int) (clone $active)->count('p.id_pesanan');
-        $paid = (int) DB::table('pembayaran as pay')
-            ->join('pesanan as p', 'p.id_pesanan', '=', 'pay.id_pesanan')
+        $paid = (int) DB::table('tr_pembayaran as pay')
+            ->join('tr_pesanan as p', 'p.id_pesanan', '=', 'pay.id_pesanan')
             ->whereIn('pay.jenis_pembayaran', ['penuh', 'dp', 'pelunasan'])
             ->whereIn('pay.status_pembayaran', ['paid', 'refunded'])
             ->whereBetween('pay.dibayar_pada', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
@@ -40,8 +40,8 @@ class LaporanService
             ->when($f['saluran_pesanan'] ?? null, fn ($q, $v) => $q->where('p.saluran_pesanan', $v))
             ->sum('pay.jumlah_pembayaran');
 
-        $successfulRefundBase = DB::table('refund as r')
-            ->join('pesanan as p', 'p.id_pesanan', '=', 'r.id_pesanan')
+        $successfulRefundBase = DB::table('tr_refund as r')
+            ->join('tr_pesanan as p', 'p.id_pesanan', '=', 'r.id_pesanan')
             ->where('r.status_refund', 'berhasil')
             ->whereNotNull('r.selesai_pada')
             ->whereBetween('r.selesai_pada', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
@@ -77,8 +77,8 @@ class LaporanService
     public function sales(array $f)
     {
         $orders = $this->orders($f)->where('p.status_pesanan', '!=', 'dibatalkan');
-        $products = DB::table('detail_pesanan as d')
-            ->join('pesanan as p', 'p.id_pesanan', '=', 'd.id_pesanan')
+        $products = DB::table('tr_detail_pesanan as d')
+            ->join('tr_pesanan as p', 'p.id_pesanan', '=', 'd.id_pesanan')
             ->whereBetween('p.created_at', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
             ->where('p.status_pesanan', '!=', 'dibatalkan')
             ->when($f['id_outlet'] ?? null, fn ($q, $id) => $q->where('p.id_outlet', $id))
@@ -99,9 +99,9 @@ class LaporanService
 
     public function payments(array $f)
     {
-        return DB::table('pembayaran as pay')
-            ->join('pesanan as p', 'p.id_pesanan', '=', 'pay.id_pesanan')
-            ->leftJoin('pengguna as u', 'u.id_pengguna', '=', 'p.id_pengguna')
+        return DB::table('tr_pembayaran as pay')
+            ->join('tr_pesanan as p', 'p.id_pesanan', '=', 'pay.id_pesanan')
+            ->leftJoin('tm_pengguna as u', 'u.id_pengguna', '=', 'p.id_pengguna')
             ->whereBetween('pay.dibayar_pada', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
             ->when($f['id_outlet'] ?? null, fn ($q, $id) => $q->where('p.id_outlet', $id))
             ->whereIn('pay.jenis_pembayaran', ['penuh', 'dp', 'pelunasan'])
@@ -113,8 +113,8 @@ class LaporanService
 
     public function transactions(array $f)
     {
-        return $this->orders($f)->leftJoin('pengguna as u', 'u.id_pengguna', '=', 'p.id_pengguna')
-            ->leftJoin('outlet as o', 'o.id_outlet', '=', 'p.id_outlet')
+        return $this->orders($f)->leftJoin('tm_pengguna as u', 'u.id_pengguna', '=', 'p.id_pengguna')
+            ->leftJoin('tm_outlet as o', 'o.id_outlet', '=', 'p.id_outlet')
             ->select('p.*', 'u.nama as nama_pelanggan', 'o.nama_outlet')
             ->orderByDesc('p.created_at')->paginate(20)->withQueryString();
     }
@@ -126,8 +126,8 @@ class LaporanService
 
     private function productStockQuery(array $f): Builder
     {
-        $soldByVariant = DB::table('detail_pesanan as d')
-            ->join('pesanan as p', 'p.id_pesanan', '=', 'd.id_pesanan')
+        $soldByVariant = DB::table('tr_detail_pesanan as d')
+            ->join('tr_pesanan as p', 'p.id_pesanan', '=', 'd.id_pesanan')
             ->whereBetween('p.created_at', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
             ->where('p.status_pesanan', '!=', 'dibatalkan')
             ->when($f['id_outlet'] ?? null, fn ($q, $id) => $q->where('p.id_outlet', $id))
@@ -138,9 +138,9 @@ class LaporanService
             ->select('d.id_varian')
             ->selectRaw('SUM(d.jumlah) as unit_terjual, SUM(d.subtotal) as nilai_kotor_item');
 
-        return DB::table('varian_produk as v')
-            ->join('produk as pr', 'pr.id_produk', '=', 'v.id_produk')
-            ->leftJoin('reservasi_stok as rs', function ($join) {
+        return DB::table('tm_varian_produk as v')
+            ->join('tm_produk as pr', 'pr.id_produk', '=', 'v.id_produk')
+            ->leftJoin('tr_reservasi_stok as rs', function ($join) {
                 $join->on('rs.id_varian', '=', 'v.id_varian')
                     ->where('rs.status_reservasi', '=', 'aktif')
                     ->where('rs.kadaluarsa_pada', '>', now());
@@ -155,7 +155,7 @@ class LaporanService
 
     public function customers(array $f)
     {
-        return DB::table('pesanan as p')->join('pengguna as u', 'u.id_pengguna', '=', 'p.id_pengguna')
+        return DB::table('tr_pesanan as p')->join('tm_pengguna as u', 'u.id_pengguna', '=', 'p.id_pengguna')
             ->whereBetween('p.created_at', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
             ->where('p.status_pesanan', '!=', 'dibatalkan')
             ->when($f['id_outlet'] ?? null, fn ($q, $id) => $q->where('p.id_outlet', $id))
@@ -167,8 +167,8 @@ class LaporanService
 
     public function returns(array $f)
     {
-        return DB::table('retur as r')->join('pesanan as p', 'p.id_pesanan', '=', 'r.id_pesanan')
-            ->leftJoin('outlet as o', 'o.id_outlet', '=', 'p.id_outlet')
+        return DB::table('tr_retur as r')->join('tr_pesanan as p', 'p.id_pesanan', '=', 'r.id_pesanan')
+            ->leftJoin('tm_outlet as o', 'o.id_outlet', '=', 'p.id_outlet')
             ->whereBetween('r.diajukan_pada', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
             ->when($f['id_outlet'] ?? null, fn ($q, $id) => $q->where('p.id_outlet', $id))
             ->select('r.*', 'p.nomor_pesanan', 'o.nama_outlet')->orderByDesc('r.diajukan_pada')->paginate(20)->withQueryString();
@@ -176,8 +176,8 @@ class LaporanService
 
     public function refunds(array $f)
     {
-        return DB::table('refund as r')->join('pesanan as p', 'p.id_pesanan', '=', 'r.id_pesanan')
-            ->leftJoin('outlet as o', 'o.id_outlet', '=', 'p.id_outlet')
+        return DB::table('tr_refund as r')->join('tr_pesanan as p', 'p.id_pesanan', '=', 'r.id_pesanan')
+            ->leftJoin('tm_outlet as o', 'o.id_outlet', '=', 'p.id_outlet')
             ->where(function ($query) use ($f) {
                 $query->where(function ($success) use ($f) {
                     $success->where('r.status_refund', 'berhasil')
@@ -197,8 +197,8 @@ class LaporanService
 
     public function production(array $f)
     {
-        return DB::table('produksi_pre_order as pp')->join('detail_pesanan as d', 'd.id_detail_pesanan', '=', 'pp.id_detail_pesanan')
-            ->join('pesanan as p', 'p.id_pesanan', '=', 'd.id_pesanan')
+        return DB::table('tr_produksi_pre_order as pp')->join('tr_detail_pesanan as d', 'd.id_detail_pesanan', '=', 'pp.id_detail_pesanan')
+            ->join('tr_pesanan as p', 'p.id_pesanan', '=', 'd.id_pesanan')
             ->where(function ($q) use ($f) {
                 $q->whereBetween('pp.mulai_produksi_pada', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
                     ->orWhereBetween('pp.selesai_produksi_pada', [$f['tanggal_mulai'].' 00:00:00', $f['tanggal_selesai'].' 23:59:59'])
@@ -234,7 +234,7 @@ class LaporanService
         }
 
         if ($jenis === 'penjualan') {
-            return DB::table('detail_pesanan as d')->join('pesanan as p','p.id_pesanan','=','d.id_pesanan')
+            return DB::table('tr_detail_pesanan as d')->join('tr_pesanan as p','p.id_pesanan','=','d.id_pesanan')
                 ->whereBetween('p.created_at',[$start,$end])->where('p.status_pesanan','!=','dibatalkan')
                 ->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))
                 ->when($f['jenis_pemenuhan'] ?? null,fn($q,$v)=>$q->where('p.jenis_pemenuhan',$v))
@@ -246,13 +246,13 @@ class LaporanService
         }
 
         if ($jenis === 'keuangan') {
-            $payments = DB::table('pembayaran as pay')->join('pesanan as p','p.id_pesanan','=','pay.id_pesanan')->leftJoin('pengguna as u','u.id_pengguna','=','p.id_pengguna')
+            $payments = DB::table('tr_pembayaran as pay')->join('tr_pesanan as p','p.id_pesanan','=','pay.id_pesanan')->leftJoin('tm_pengguna as u','u.id_pengguna','=','p.id_pengguna')
                 ->whereBetween('pay.dibayar_pada',[$start,$end])->whereIn('pay.jenis_pembayaran',['penuh','dp','pelunasan'])->whereIn('pay.status_pembayaran',['paid','refunded'])
                 ->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))
                 ->when($f['jenis_pembayaran'] ?? null,fn($q,$v)=>$q->where('pay.jenis_pembayaran',$v))
                 ->select('pay.id_transaksi','p.nomor_pesanan','u.nama as nama_pelanggan','pay.jenis_pembayaran','pay.metode_pembayaran','pay.jumlah_pembayaran','pay.dibayar_pada')->get()
                 ->map(fn($r)=>['sumber'=>'pembayaran_pesanan','nomor_referensi'=>$r->id_transaksi,'nomor_pesanan'=>$r->nomor_pesanan,'nama_pihak'=>$r->nama_pelanggan,'jenis'=>$r->jenis_pembayaran,'metode'=>$r->metode_pembayaran,'nominal'=>$r->jumlah_pembayaran,'tanggal'=>$r->dibayar_pada]);
-            $manual = DB::table('transaksi_keuangan as tk')->leftJoin('pengguna as u','u.id_pengguna','=','tk.id_pengguna')
+            $manual = DB::table('tr_transaksi_keuangan as tk')->leftJoin('tm_pengguna as u','u.id_pengguna','=','tk.id_pengguna')
                 ->whereBetween('tk.tanggal_transaksi',[$f['tanggal_mulai'],$f['tanggal_selesai']])
                 ->when($f['jenis_transaksi_keuangan'] ?? null,fn($q,$v)=>$q->where('tk.jenis_transaksi',$v))
                 ->select('tk.id_transaksi_keuangan','tk.kategori','tk.jenis_transaksi','tk.nominal','tk.tanggal_transaksi','u.nama as nama_pihak')->get()
@@ -262,7 +262,7 @@ class LaporanService
         }
 
         if ($jenis === 'transaksi') {
-            return (clone $this->orders($f))->leftJoin('pengguna as u','u.id_pengguna','=','p.id_pengguna')->leftJoin('outlet as o','o.id_outlet','=','p.id_outlet')
+            return (clone $this->orders($f))->leftJoin('tm_pengguna as u','u.id_pengguna','=','p.id_pengguna')->leftJoin('tm_outlet as o','o.id_outlet','=','p.id_outlet')
                 ->select('p.nomor_pesanan','u.nama as nama_pelanggan','o.nama_outlet','p.saluran_pesanan','p.jenis_pesanan','p.jenis_pemenuhan','p.subtotal_produk','p.diskon','p.total_pesanan','p.status_pembayaran','p.status_pesanan','p.created_at')->orderBy('p.created_at')->get()->map(fn($r)=>(array)$r)->all();
         }
 
@@ -271,13 +271,13 @@ class LaporanService
         }
 
         if ($jenis === 'pelanggan') {
-            return DB::table('pesanan as p')->join('pengguna as u','u.id_pengguna','=','p.id_pengguna')->whereBetween('p.created_at',[$start,$end])->where('p.status_pesanan','!=','dibatalkan')
+            return DB::table('tr_pesanan as p')->join('tm_pengguna as u','u.id_pengguna','=','p.id_pengguna')->whereBetween('p.created_at',[$start,$end])->where('p.status_pesanan','!=','dibatalkan')
                 ->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))->groupBy('u.id_pengguna','u.nama','u.jenis_pelanggan')->select('u.id_pengguna','u.nama','u.jenis_pelanggan')->selectRaw('COUNT(DISTINCT p.id_pesanan) as jumlah_pesanan,SUM(p.total_pesanan) as nilai_pesanan,MIN(p.created_at) as transaksi_pertama')->orderByDesc('nilai_pesanan')->get()->map(fn($r)=>(array)$r)->all();
         }
 
         if ($jenis === 'retur-refund') {
-            $returns = DB::table('retur as r')->join('pesanan as p','p.id_pesanan','=','r.id_pesanan')->whereBetween('r.diajukan_pada',[$start,$end])->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))->select('p.nomor_pesanan','r.nomor_retur','r.status_retur','r.status_pengembalian_dana','r.nominal_pengembalian as nominal','r.diajukan_pada as tanggal')->get()->map(fn($r)=>['jenis_catatan'=>'retur','nomor_pesanan'=>$r->nomor_pesanan,'nomor_retur_refund'=>$r->nomor_retur,'status'=>$r->status_retur,'status_dana'=>$r->status_pengembalian_dana,'nominal'=>$r->nominal,'tanggal'=>$r->tanggal]);
-            $refunds = DB::table('refund as r')->join('pesanan as p','p.id_pesanan','=','r.id_pesanan')
+            $returns = DB::table('tr_retur as r')->join('tr_pesanan as p','p.id_pesanan','=','r.id_pesanan')->whereBetween('r.diajukan_pada',[$start,$end])->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))->select('p.nomor_pesanan','r.nomor_retur','r.status_retur','r.status_pengembalian_dana','r.nominal_pengembalian as nominal','r.diajukan_pada as tanggal')->get()->map(fn($r)=>['jenis_catatan'=>'retur','nomor_pesanan'=>$r->nomor_pesanan,'nomor_retur_refund'=>$r->nomor_retur,'status'=>$r->status_retur,'status_dana'=>$r->status_pengembalian_dana,'nominal'=>$r->nominal,'tanggal'=>$r->tanggal]);
+            $refunds = DB::table('tr_refund as r')->join('tr_pesanan as p','p.id_pesanan','=','r.id_pesanan')
                 ->where(function($q)use($start,$end){$q->where(function($success)use($start,$end){$success->where('r.status_refund','berhasil')->whereBetween('r.selesai_pada',[$start,$end]);})->orWhere(function($pending)use($start,$end){$pending->where('r.status_refund','!=','berhasil')->whereBetween('r.created_at',[$start,$end]);});})
                 ->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))
                 ->when($f['status_refund'] ?? null,fn($q,$v)=>$q->where('r.status_refund',$v))
@@ -287,7 +287,7 @@ class LaporanService
         }
 
         if ($jenis === 'produksi') {
-            return DB::table('produksi_pre_order as pp')->join('detail_pesanan as d','d.id_detail_pesanan','=','pp.id_detail_pesanan')->join('pesanan as p','p.id_pesanan','=','d.id_pesanan')
+            return DB::table('tr_produksi_pre_order as pp')->join('tr_detail_pesanan as d','d.id_detail_pesanan','=','pp.id_detail_pesanan')->join('tr_pesanan as p','p.id_pesanan','=','d.id_pesanan')
                 ->where(function($q)use($start,$end){$q->whereBetween('pp.mulai_produksi_pada',[$start,$end])->orWhereBetween('pp.selesai_produksi_pada',[$start,$end])->orWhereBetween('pp.created_at',[$start,$end]);})
                 ->when($f['id_outlet'] ?? null,fn($q,$id)=>$q->where('p.id_outlet',$id))->when($f['status_produksi'] ?? null,fn($q,$v)=>$q->where('pp.status_produksi',$v))
                 ->select('p.nomor_pesanan','d.nama_produk_saat_pesan','d.nama_varian_saat_pesan','pp.jumlah_produksi','pp.status_produksi','pp.estimasi_selesai','pp.mulai_produksi_pada','pp.selesai_produksi_pada')->orderBy('pp.created_at')->get()->map(fn($r)=>(array)$r)->all();
@@ -303,7 +303,7 @@ class LaporanService
 
     private function outstandingOrderQuery(array $f): Builder
     {
-        $paidByOrder = DB::table('pembayaran')
+        $paidByOrder = DB::table('tr_pembayaran')
             ->select('id_pesanan')
             ->selectRaw("SUM(CASE WHEN status_pembayaran IN ('paid','refunded') AND jenis_pembayaran IN ('penuh','dp','pelunasan') THEN jumlah_pembayaran ELSE 0 END) as total_dibayar")
             ->groupBy('id_pesanan');
@@ -320,7 +320,7 @@ class LaporanService
 
     public function manualFinancialEntries(array $f)
     {
-        return DB::table('transaksi_keuangan as tk')->leftJoin('pengguna as u', 'u.id_pengguna', '=', 'tk.id_pengguna')
+        return DB::table('tr_transaksi_keuangan as tk')->leftJoin('tm_pengguna as u', 'u.id_pengguna', '=', 'tk.id_pengguna')
             ->whereBetween('tk.tanggal_transaksi', [$f['tanggal_mulai'], $f['tanggal_selesai']])
             ->when($f['jenis_transaksi_keuangan'] ?? null, fn ($q, $v) => $q->where('tk.jenis_transaksi', $v))
             ->select('tk.*', 'u.nama as dicatat_oleh')->orderByDesc('tk.tanggal_transaksi')->paginate(20)->withQueryString();

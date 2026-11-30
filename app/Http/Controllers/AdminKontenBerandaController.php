@@ -51,7 +51,7 @@ class AdminKontenBerandaController extends Controller
                 'integer',
                 'min:0',
                 'max:65535',
-                Rule::unique('konten_beranda', 'urutan'),
+                Rule::unique('tm_konten_beranda', 'urutan'),
             ],
         ]);
 
@@ -114,7 +114,7 @@ class AdminKontenBerandaController extends Controller
                 'integer',
                 'min:0',
                 'max:65535',
-                Rule::unique('konten_beranda', 'urutan')
+                Rule::unique('tm_konten_beranda', 'urutan')
                     ->ignore($konten->id_konten, 'id_konten'),
             ],
         ]);

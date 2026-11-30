@@ -79,8 +79,8 @@ class ProdukController extends Controller
         $idVarian = $produkList->flatMap(fn ($produk) => $produk->varian->pluck('id_varian'))->unique()->values();
         if ($idVarian->isEmpty()) return;
 
-        $campaign = DB::table('promosi_varian as pv')
-            ->join('promosi as p', 'p.id_promosi', '=', 'pv.id_promosi')
+        $campaign = DB::table('tm_promosi_varian as pv')
+            ->join('tm_promosi as p', 'p.id_promosi', '=', 'pv.id_promosi')
             ->whereIn('pv.id_varian', $idVarian)
             ->where('p.status_aktif', true)
             ->whereDate('p.tanggal_mulai', '<=', today())

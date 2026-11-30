@@ -18,7 +18,7 @@ class AuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:100',
-            'email' => 'required|email|max:150|unique:pengguna,email',
+            'email' => 'required|email|max:150|unique:tm_pengguna,email',
             'nomor_telepon' => 'required|string|max:20',
             'kata_sandi' => 'required|string|min:8|confirmed',
 
@@ -311,7 +311,7 @@ class AuthController extends Controller
                 'required',
                 'email',
                 'max:150',
-                Rule::unique('pengguna', 'email')->ignore(
+                Rule::unique('tm_pengguna', 'email')->ignore(
                     $pengguna->id_pengguna,
                     'id_pengguna'
                 ),

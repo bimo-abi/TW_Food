@@ -281,7 +281,7 @@ class MitraReturController extends Controller
                         ]);
                     }
 
-                    $varian = DB::table('varian_produk')
+                    $varian = DB::table('tm_varian_produk')
                         ->where('id_varian', $detailPesanan->id_varian)
                         ->lockForUpdate()
                         ->first();
@@ -299,7 +299,7 @@ class MitraReturController extends Controller
                         ]);
                     }
 
-                    DB::table('varian_produk')
+                    DB::table('tm_varian_produk')
                         ->where('id_varian', $detailPesanan->id_varian)
                         ->update([
                             'stok' => $stokBaru,

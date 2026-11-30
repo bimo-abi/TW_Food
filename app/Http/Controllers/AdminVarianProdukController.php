@@ -59,7 +59,7 @@ class AdminVarianProdukController extends Controller
                     'min:1',
                     'max:100',
                     'regex:/^[\pL\pN\s]+$/u',
-                    Rule::unique('varian_produk', 'nama_varian')
+                    Rule::unique('tm_varian_produk', 'nama_varian')
                         ->where(function ($query) use ($idProduk) {
                             return $query->where(
                                 'id_produk',
@@ -262,7 +262,7 @@ class AdminVarianProdukController extends Controller
                     'regex:/^[\pL\pN\s]+$/u',
 
                     Rule::unique(
-                        'varian_produk',
+                        'tm_varian_produk',
                         'nama_varian'
                     )
                         ->where(function ($query) use ($varian) {

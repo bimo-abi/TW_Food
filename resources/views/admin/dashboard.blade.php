@@ -165,7 +165,7 @@
         </div>
     </div>
 
-    {{-- ===== Chart penjualan (dummy) ===== --}}
+    {{-- ===== Chart penjualan ===== --}}
     <div class="card mb-3">
         <div class="card-header">
             <h3 class="card-title">Penjualan</h3>
@@ -237,7 +237,6 @@
     </div>
 
     {{-- ===== Tabel stok menipis (dituju dari card) ===== --}}
-    {{-- ===== Tabel stok menipis (dituju dari card) ===== --}}
     <div id="lowstocktable" class="card mb-3">
         <div class="card-header">
             <h3 class="card-title">Stok Menipis (stok ≤ 5)</h3>
@@ -247,7 +246,7 @@
         </div>
     </div>
 
-    {{-- ===== Chart script (dummy) ===== --}}
+    {{-- ===== Chart script ===== --}}
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>

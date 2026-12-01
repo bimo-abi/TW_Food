@@ -10,6 +10,7 @@ use App\Models\VarianProduk;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
@@ -105,40 +106,52 @@ class AdminController extends Controller
 
     private function salesChart(): array
     {
+        // key = nilai dari DB, value = label yang tampil di chart.
+        // Semua slot dibuat dulu agar hari/bulan tanpa penjualan tetap muncul (nilai 0).
+        $minggu = collect(range(0, 6))
+            ->map(fn($i) => now()->startOfWeek()->addDays($i))
+            ->mapWithKeys(fn($d) => [$d->format('Y-m-d') => $d->locale('id')->translatedFormat('D')]);
+
+        $bulan = collect(range(0, now()->daysInMonth - 1))
+            ->map(fn($i) => now()->startOfMonth()->addDays($i))
+            ->mapWithKeys(fn($d) => [$d->format('Y-m-d') => $d->format('d M')]);
+
+        // Tanggal 1 dipakai agar tidak overflow (mis. hari ini tanggal 31).
+        $tahun = collect(range(1, 12))
+            ->mapWithKeys(fn($m) => [$m => Carbon::create(now()->year, $m, 1)->locale('id')->translatedFormat('M')]);
+
         return [
             'minggu' => $this->salesSeries(
                 $this->pembayaranPaid()->whereBetween('dibayar_pada', [now()->startOfWeek(), now()->endOfWeek()]),
                 'DATE(dibayar_pada)',
-                fn ($label) => Carbon::parse($label)->translatedFormat('D')
+                $minggu
             ),
             'bulan' => $this->salesSeries(
                 $this->pembayaranPaid()->whereBetween('dibayar_pada', [now()->startOfMonth(), now()->endOfMonth()]),
                 'DATE(dibayar_pada)',
-                fn ($label) => Carbon::parse($label)->format('d M')
+                $bulan
             ),
             'tahun' => $this->salesSeries(
-                $this->pembayaranPaid()->whereYear('dibayar_pada', now()->year),
+                $this->pembayaranPaid()->whereBetween('dibayar_pada', [now()->startOfYear(), now()->endOfYear()]),
                 'MONTH(dibayar_pada)',
-                // Tanggal 1 dipakai agar tidak overflow (mis. hari ini tanggal 31).
-                fn ($label) => Carbon::create(now()->year, (int) $label, 1)->translatedFormat('M')
+                $tahun
             ),
         ];
     }
 
     /**
-     * Kelompokkan pembayaran per label lalu ubah ke format {labels, data} untuk Chart.js.
+     * Kelompokkan pembayaran per label lalu isi ke semua slot dalam format {labels, data} untuk Chart.js.
      */
-    private function salesSeries(Builder $query, string $labelExpression, callable $formatLabel): array
+    private function salesSeries(Builder $query, string $labelExpression, Collection $slots): array
     {
-        $rows = $query
+        $totals = $query
             ->selectRaw("{$labelExpression} as label, SUM(jumlah_pembayaran) as total")
             ->groupBy('label')
-            ->orderBy('label')
-            ->get();
+            ->pluck('total', 'label');
 
         return [
-            'labels' => $rows->map(fn ($row) => $formatLabel($row->label))->all(),
-            'data'   => $rows->pluck('total')->map(fn ($value) => (int) $value)->all(),
+            'labels' => $slots->values()->all(),
+            'data'   => $slots->keys()->map(fn($k) => (int) ($totals[$k] ?? 0))->all(),
         ];
     }
 }

@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="{{ asset('css/Admin/sidebar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Admin/tema.css') }}">
     <link rel="stylesheet" href="{{ asset('css/Admin/admin-enhancements.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/Admin/admin-mobile-responsive.css') }}">
     @stack('styles')
 
 </head>

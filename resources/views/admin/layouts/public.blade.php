@@ -199,6 +199,7 @@
 
     {{-- 1) Gaya bersama: warna, header, footer, tombol (public/css/layout.css) --}}
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/public-mobile-responsive.css') }}">
 
     {{-- 2) Gaya khusus tiap halaman (mis. home.css) diisi lewat @push('styles') di halaman itu --}}
     @stack('styles')

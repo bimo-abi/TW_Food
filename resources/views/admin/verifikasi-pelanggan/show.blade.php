@@ -2,6 +2,61 @@
 
 @section('title', 'Detail Verifikasi Pelanggan - TWFood')
 
+
+@push('styles')
+<style>
+    .verification-decision-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .verification-decision-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        background: var(--admin-surface);
+    }
+
+    .verification-decision-panel h4 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .verification-decision-panel p {
+        margin: 0;
+        color: var(--admin-muted);
+        font-size: .875rem;
+        line-height: 1.6;
+    }
+
+    .verification-reject-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .verification-reject-form textarea {
+        width: 100%;
+        min-width: 0;
+        resize: vertical;
+    }
+
+    @media (max-width: 768px) {
+        .verification-decision-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+@endpush
+
+
 @section('page-title', 'Detail Verifikasi Pelanggan')
 
 @section('content')
@@ -208,42 +263,81 @@
                         menentukan keputusan.
                     </p>
 
-                    <div class="d-flex flex-wrap gap-2">
-                        <form
-                            action="{{ route('admin.verifikasi-pelanggan.setujui', $pelanggan->id_pengguna) }}"
-                            method="POST"
-                            onsubmit="return confirm('Apakah kamu yakin ingin menyetujui pelanggan ini?')"
-                        >
-                            @csrf
-                            @method('PUT')
 
-                            <button type="submit" class="btn btn-success">
-                                <i class="ti ti-check me-1"></i>
-                                Setujui Pelanggan
-                            </button>
-                        </form>
+<div class="verification-decision-grid">
 
-                        <form
-                            action="{{ route('admin.verifikasi-pelanggan.tolak', $pelanggan->id_pengguna) }}"
-                            method="POST"
-                            onsubmit="return confirm('Apakah kamu yakin ingin menolak pelanggan ini?')"
-                        >
-                            @csrf
-                            @method('PUT')
+    {{-- Panel persetujuan --}}
+    <div class="verification-decision-panel">
+        <div>
+            <h4>Persetujuan Pelanggan</h4>
+            <p>
+                Pastikan data dan dokumen pelanggan sudah sesuai
+                sebelum memberikan persetujuan.
+            </p>
+        </div>
 
-                            <div class="mb-3" style="min-width: 280px;">
-                                <label for="alasan_penolakan" class="form-label">Alasan Penolakan (Wajib)</label>
-                                <textarea id="alasan_penolakan" name="alasan_penolakan"
-                                    class="form-control" rows="3" minlength="5" maxlength="1000"
-                                    required placeholder="Jelaskan alasan dokumen atau data tidak valid.">{{ old('alasan_penolakan') }}</textarea>
-                            </div>
+        <form
+            action="{{ route('admin.verifikasi-pelanggan.setujui', $pelanggan->id_pengguna) }}"
+            method="POST"
+            onsubmit="return confirm('Apakah kamu yakin ingin menyetujui pelanggan ini?')"
+        >
+            @csrf
+            @method('PUT')
 
-                            <button type="submit" class="btn btn-danger">
-                                <i class="ti ti-x me-1"></i>
-                                Tolak Pelanggan
-                            </button>
-                        </form>
-                    </div>
+            <button type="submit" class="btn btn-success">
+                <i class="ti ti-check me-1"></i>
+                Setujui Pelanggan
+            </button>
+        </form>
+    </div>
+
+    {{-- Panel penolakan --}}
+    <div class="verification-decision-panel">
+        <div>
+            <h4>Penolakan Pelanggan</h4>
+            <p>
+                Berikan alasan yang jelas apabila dokumen
+                atau data pelanggan tidak memenuhi persyaratan.
+            </p>
+        </div>
+
+        <form
+            action="{{ route('admin.verifikasi-pelanggan.tolak', $pelanggan->id_pengguna) }}"
+            method="POST"
+            onsubmit="return confirm('Apakah kamu yakin ingin menolak pelanggan ini?')"
+            class="verification-reject-form"
+        >
+            @csrf
+            @method('PUT')
+
+            <div>
+                <label for="alasan_penolakan" class="form-label">
+                    Alasan Penolakan <span class="text-danger">*</span>
+                </label>
+
+                <textarea
+                    id="alasan_penolakan"
+                    name="alasan_penolakan"
+                    class="form-control"
+                    rows="3"
+                    minlength="5"
+                    maxlength="1000"
+                    required
+                    placeholder="Jelaskan alasan dokumen atau data tidak valid."
+                >{{ old('alasan_penolakan') }}</textarea>
+            </div>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-danger">
+                    <i class="ti ti-x me-1"></i>
+                    Tolak Pelanggan
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
                 </div>
             </div>
         @endif

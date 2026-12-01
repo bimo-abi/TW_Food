@@ -19,7 +19,8 @@
     {{-- 1) Gaya bersama: warna, header, footer --}}
     <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
     {{-- 2) Gaya khusus halaman outlet --}}
-    <link rel="stylesheet" href="{{ asset('css/outlet.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/outlet.css') }}?v=20261201-2">
+
 </head>
 <body>
 

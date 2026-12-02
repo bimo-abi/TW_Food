@@ -78,7 +78,7 @@
                     @if ($produk->foto_produk)
                         <div class="mb-3">
                             <img
-                                src="{{ asset('storage/' . $produk->foto_produk) }}"
+                                src="{{ url('/api/media/products/' . rawurlencode(basename($produk->foto_produk))) }}"
                                 alt="{{ $produk->nama_produk }}"
                                 class="rounded border"
                                 style="width: 160px; height: 160px; object-fit: cover;"

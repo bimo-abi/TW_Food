@@ -155,7 +155,7 @@
                     if ($namaFoto && file_exists(public_path('images/' . $namaFoto))) {
                         $fotoUrl = asset('images/' . $namaFoto);
                     } elseif ($item->foto_produk && \Illuminate\Support\Facades\Storage::disk('public')->exists($item->foto_produk)) {
-                        $fotoUrl = asset('storage/' . $item->foto_produk);
+                        $fotoUrl = url('/api/media/products/' . rawurlencode(basename($item->foto_produk)));
                     }
                 @endphp
 

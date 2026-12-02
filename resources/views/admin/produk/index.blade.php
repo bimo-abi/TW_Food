@@ -66,7 +66,7 @@
 
                             <td>
                                 @if ($item->foto_produk)
-                                    <img src="{{ asset('storage/' . $item->foto_produk) }}" alt="{{ $item->nama_produk }}"
+                                    <img src="{{ url('/api/media/products/' . rawurlencode(basename($item->foto_produk))) }}" alt="{{ $item->nama_produk }}"
                                         class="produk-thumb">
                                 @else
                                     <span class="produk-thumb produk-thumb-kosong" title="Belum ada foto">

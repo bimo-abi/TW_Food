@@ -13,6 +13,9 @@
     $mulai      = old('tanggal_mulai', optional($promosi->tanggal_mulai)->toDateString());
     $selesai    = old('tanggal_selesai', optional($promosi->tanggal_selesai)->toDateString());
     $aktif      = old('status_aktif', $promosi->status_aktif ?? true);
+
+    // Tanggal mulai selalu minimal hari ini
+    $minMulai = today()->toDateString();
 @endphp
 
 {{-- Tampilkan pesan error validasi jika ada --}}
@@ -92,6 +95,7 @@
                                 name="tanggal_mulai"
                                 id="tanggal_mulai"
                                 required
+                                min="{{ $minMulai }}"
                                 value="{{ $mulai }}"
                             >
                         </div>
@@ -104,7 +108,7 @@
                                 name="tanggal_selesai"
                                 id="tanggal_selesai"
                                 required
-                                min="{{ $mulai }}"
+                                min="{{ $mulai ?: $minMulai }}"
                                 value="{{ $selesai }}"
                             >
                         </div>
@@ -261,11 +265,13 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const rupiah  = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-            const rows    = [...document.querySelectorAll('.varian-row')];
-            const checks  = [...document.querySelectorAll('.pilih-varian')];
-            const inputs  = [...document.querySelectorAll('.input-diskon')];
-            const preview = document.getElementById('preview-campaign');
+            const rupiah       = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+            const rows         = [...document.querySelectorAll('.varian-row')];
+            const checks       = [...document.querySelectorAll('.pilih-varian')];
+            const inputs       = [...document.querySelectorAll('.input-diskon')];
+            const preview      = document.getElementById('preview-campaign');
+            const mulaiInput   = document.getElementById('tanggal_mulai');
+            const selesaiInput = document.getElementById('tanggal_selesai');
 
             function render() {
                 const selected = checks.filter(c => c.checked);
@@ -353,13 +359,21 @@
                 render();
             });
 
-            // Perbarui ringkasan tanggal periode saat tanggal diubah
-            ['tanggal_mulai', 'tanggal_selesai'].forEach(id => {
-                document.getElementById(id).addEventListener('change', () => {
-                    document.getElementById('ringkas-periode').textContent =
-                        document.getElementById('tanggal_mulai').value + ' – ' +
-                        document.getElementById('tanggal_selesai').value;
-                });
+            // Perbarui batas minimal tanggal selesai & teks ringkasan periode saat tanggal diubah
+            mulaiInput.addEventListener('change', () => {
+                if (mulaiInput.value) {
+                    selesaiInput.min = mulaiInput.value;
+                    if (selesaiInput.value && selesaiInput.value < mulaiInput.value) {
+                        selesaiInput.value = mulaiInput.value;
+                    }
+                }
+                document.getElementById('ringkas-periode').textContent =
+                    mulaiInput.value + ' – ' + selesaiInput.value;
+            });
+
+            selesaiInput.addEventListener('change', () => {
+                document.getElementById('ringkas-periode').textContent =
+                    mulaiInput.value + ' – ' + selesaiInput.value;
             });
 
             render();

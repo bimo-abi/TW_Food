@@ -93,8 +93,13 @@
                         //       3) foto produk TWFood yang dipakai di resep
                         $fotoUrl = null;
                         $fileResep = $fotoResep[strtolower(trim($item->judul))] ?? null;
+<<<<<<< HEAD
                         if (!empty($item->foto)) {
                             $fotoUrl = url('/api/media/recipes/' . basename($item->foto));
+=======
+                        if (!empty($item->foto) && file_exists(public_path('storage/' . ltrim($item->foto, '/')))) {
+                            $fotoUrl = asset('storage/' . ltrim($item->foto, '/'));
+>>>>>>> a507144215aa1beca68c9f89fe792320afd5bdfd
                         } elseif ($fileResep && file_exists(public_path('images/' . $fileResep))) {
                             $fotoUrl = asset('images/' . $fileResep);
                         } else {

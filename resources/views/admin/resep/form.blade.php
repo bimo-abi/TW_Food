@@ -94,7 +94,7 @@
                     <div class="card-body">
                         <div class="foto-box mb-3" id="foto-box">
                             <img id="foto-preview" alt="Foto resep"
-                                @if ($edit && $resep->foto) src="{{ asset('storage/' . $resep->foto) }}" @else class="d-none" @endif>
+                                @if ($edit && $resep->foto) src="{{ url('/api/media/recipes/' . basename($resep->foto)) }}" @else class="d-none" @endif>
                             <div class="kosong {{ $edit && $resep->foto ? 'd-none' : '' }}" id="foto-kosong">
                                 <i class="ti ti-photo-plus"></i>Belum ada foto
                             </div>

@@ -94,7 +94,7 @@
                         $fotoUrl = null;
                         $fileResep = $fotoResep[strtolower(trim($item->judul))] ?? null;
                         if (!empty($item->foto)) {
-                            $fotoUrl = asset('storage/' . ltrim($item->foto, '/'));
+                            $fotoUrl = url('/api/media/recipes/' . basename($item->foto));
                         } elseif ($fileResep && file_exists(public_path('images/' . $fileResep))) {
                             $fotoUrl = asset('images/' . $fileResep);
                         } else {

@@ -78,7 +78,7 @@
                                 <td class="text-secondary">{{ $loop->iteration }}</td>
                                 <td>
                                     @if ($item->foto)
-                                        <img src="{{ asset('storage/' . $item->foto) }}" alt="{{ $item->judul }}" class="resep-thumb">
+                                        <img src="{{ url('/api/media/recipes/' . basename($item->foto)) }}" alt="{{ $item->judul }}" class="resep-thumb">
                                     @else
                                         <span class="resep-thumb-kosong"><i class="ti ti-photo"></i></span>
                                     @endif

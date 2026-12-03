@@ -86,6 +86,27 @@ Route::get('/media/profiles/{filename}', function (string $filename) {
     ]);
 })->where('filename', '[A-Za-z0-9][A-Za-z0-9._-]*');
 
+
+// Foto resep disajikan melalui API dengan nama file yang tervalidasi.
+Route::get('/media/recipes/{filename}', function (string $filename) {
+    abort_unless(
+        preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]*\.(?:png|jpe?g|webp)\z/i', $filename) === 1,
+        404
+    );
+
+    $relativePath = 'recipes/' . $filename;
+    $disk = Storage::disk('public');
+
+    abort_unless($disk->exists($relativePath), 404);
+
+    $filePath = $disk->path($relativePath);
+
+    return response()->file($filePath, [
+        'Content-Type' => mime_content_type($filePath) ?: 'application/octet-stream',
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('filename', '[A-Za-z0-9][A-Za-z0-9._-]*');
+
 // Webhook Midtrans
 // Tidak menggunakan auth:sanctum karena dipanggil oleh Midtrans.
 Route::post(

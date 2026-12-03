@@ -33,7 +33,7 @@
             @if ($resep->foto)
                 <div style="text-align:center; margin-bottom:40px;">
 
-                    <img src="{{ asset('storage/' . $resep->foto) }}"
+                    <img src="{{ url('/api/media/recipes/' . basename($resep->foto)) }}"
                         alt="{{ $resep->judul }}"
                         style="
                             max-width:600px;

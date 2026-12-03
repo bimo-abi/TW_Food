@@ -93,7 +93,7 @@
                         //       3) foto produk TWFood yang dipakai di resep
                         $fotoUrl = null;
                         $fileResep = $fotoResep[strtolower(trim($item->judul))] ?? null;
-                        if (!empty($item->foto)) {
+                        if (!empty($item->foto) && file_exists(public_path('storage/' . ltrim($item->foto, '/')))) {
                             $fotoUrl = asset('storage/' . ltrim($item->foto, '/'));
                         } elseif ($fileResep && file_exists(public_path('images/' . $fileResep))) {
                             $fotoUrl = asset('images/' . $fileResep);

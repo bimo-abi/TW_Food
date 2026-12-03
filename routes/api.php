@@ -122,8 +122,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/retur/{id_retur}', [RiwayatReturController::class, 'show']);
     Route::get('/retur/bukti/{id_bukti_retur}/preview', [RiwayatReturController::class, 'previewBukti'])->name('retur.bukti.preview');
     Route::get('/retur/bukti/{id_bukti_retur}', [RiwayatReturController::class, 'downloadBukti'])->name('retur.bukti');
-    Route::get('/retur/refund/percobaan/{id_percobaan_refund}/bukti/preview', [RefundRiwayatController::class, 'previewBuktiPelanggan'])->name('pelanggan.refund.bukti.preview');
-    Route::get('/retur/refund/percobaan/{id_percobaan_refund}/bukti', [RefundRiwayatController::class, 'downloadBuktiPelanggan'])->name('pelanggan.refund.bukti');
 
     // Notifikasi akun yang sedang login
     Route::get('/notifikasi', [NotifikasiController::class, 'index']);
@@ -160,10 +158,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/mitra/retur/{id_retur}/barang-diterima', [MitraReturController::class, 'konfirmasiBarangDiterima']);
     Route::patch('/mitra/retur/{id_retur}/pemeriksaan', [MitraReturController::class, 'periksaBarangRetur']);
     Route::post('/mitra/refund/{id_refund}/otomatis', [RefundController::class, 'prosesOtomatis']);
-    Route::post('/mitra/refund/{id_refund}/manual', [MitraReturController::class, 'catatRefundManual']);
     Route::get('/mitra/refund', [RefundRiwayatController::class, 'indexMitra'])->name('mitra.refund.index');
     Route::get('/mitra/refund/{id_refund}', [RefundRiwayatController::class, 'showMitra'])->name('mitra.refund.show');
-    Route::get('/mitra/refund/percobaan/{id_percobaan_refund}/bukti', [RefundRiwayatController::class, 'downloadBuktiMitra'])->name('mitra.refund.bukti');
 
     // Pembayaran pesanan
     Route::post(

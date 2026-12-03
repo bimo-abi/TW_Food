@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Integrasi stok reguler, produksi pre-order, dan sinkronisasi refund manual Midtrans.
- * Refund dibuat manual di Dashboard Midtrans; service ini hanya menyinkronkan hasilnya.
+ * Integrasi stok reguler, produksi pre-order, dan sinkronisasi status refund Midtrans.
+ * Mendukung rekonsiliasi refund otomatis serta kompatibilitas transaksi refund lama dari Dashboard Midtrans.
  */
 class TransaksiIntegrasiService
 {
@@ -295,7 +295,7 @@ class TransaksiIntegrasiService
                     ->first()
                     : null;
 
-                // Fallback untuk refund yang diajukan manual dari Dashboard.
+                // Fallback kompatibilitas untuk refund lama yang dibuat langsung dari Dashboard Midtrans.
                 if (!$refund) {
                     $refundCandidates = Refund::where(
                         'id_pembayaran',

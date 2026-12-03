@@ -96,7 +96,7 @@ class MidtransPaymentReconciliationService
             return ['status' => 'invalid', 'message' => 'Data transaksi gateway tidak valid.'];
         }
 
-        // Refund manual dapat tetap menyertai transaction_status=settlement.
+        // Daftar refund gateway dapat tetap menyertai transaction_status=settlement.
         // Sinkronkan daftar refund setiap kali Status API menyediakannya.
         if (!empty($statusGateway['refunds']) && is_array($statusGateway['refunds'])) {
             app(TransaksiIntegrasiService::class)

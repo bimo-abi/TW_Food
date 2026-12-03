@@ -443,8 +443,8 @@ class AdminPesananController extends Controller
                 'disetujui_pada' => now(),
             ]);
 
-            // Refund diproses manual oleh Admin melalui Dashboard Midtrans.
-            // Laravel hanya menyimpan permintaan dan menyinkronkan konfirmasi gateway.
+            // Refund diajukan melalui proses otomatis Midtrans Core API.
+            // Status berhasil tetap menunggu konfirmasi gateway melalui rekonsiliasi.
 
             $totalRefundDiajukan += $nominalRefund;
         }

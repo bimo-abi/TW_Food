@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 class RefundReturCalculationService
 {
     /**
-     * Menghitung dan mencatat refund manual untuk satu retur.
+     * Menghitung dan mencatat nominal pengembalian dana untuk satu retur.
      *
      * Satu retur dapat menghasilkan beberapa baris refund apabila pesanan
      * dibayar melalui lebih dari satu transaksi (misalnya DP dan pelunasan).
@@ -247,7 +247,7 @@ class RefundReturCalculationService
                 'jenis_refund' => 'retur',
                 'nominal_refund' => $alokasi['nominal'],
                 'status_refund' => 'menunggu_diproses',
-                'alasan' => 'Refund manual untuk retur ' . $retur->nomor_retur,
+                'alasan' => 'Pengembalian dana untuk retur ' . $retur->nomor_retur,
                 'id_pengguna_penyetuju' => $aktor->id_pengguna,
                 'disetujui_pada' => now(),
             ]);

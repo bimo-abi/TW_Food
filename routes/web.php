@@ -527,20 +527,12 @@ Route::post('/admin/refund/{id_refund}/otomatis', [RefundController::class, 'pro
     ->name('admin.refund.otomatis')
     ->middleware('admin');
 
-Route::post('/admin/refund/{id_refund}/manual', [ReturController::class, 'catatRefundManual'])
-    ->name('admin.refund.manual')
-    ->middleware('admin');
-
 Route::get('/admin/refund', [RefundRiwayatController::class, 'indexAdmin'])
     ->name('admin.refund.index')
     ->middleware('admin');
 
 Route::get('/admin/refund/{id_refund}', [RefundRiwayatController::class, 'showAdmin'])
     ->name('admin.refund.show')
-    ->middleware('admin');
-
-Route::get('/admin/refund/percobaan/{id_percobaan_refund}/bukti', [RefundRiwayatController::class, 'downloadBuktiAdmin'])
-    ->name('admin.refund.bukti')
     ->middleware('admin');
 
 // Admin Promosi

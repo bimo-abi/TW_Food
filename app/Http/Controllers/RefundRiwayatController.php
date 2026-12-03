@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\PercobaanRefund;
 use App\Models\Refund;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class RefundRiwayatController extends Controller
 {
@@ -21,16 +20,11 @@ class RefundRiwayatController extends Controller
         );
     }
 
-    private function formatPercobaan(PercobaanRefund $percobaan, string $downloadRoute): array
+    private function formatPercobaan(PercobaanRefund $percobaan): array
     {
         $respons = is_array($percobaan->respons_gateway)
             ? $percobaan->respons_gateway
             : [];
-
-        $pathBukti = $respons['bukti_path'] ?? null;
-        $tersedia = is_string($pathBukti)
-            && str_starts_with($pathBukti, 'refund-manual/')
-            && Storage::disk('local')->exists($pathBukti);
 
         return [
             'id_percobaan_refund' => $percobaan->id_percobaan_refund,
@@ -38,19 +32,13 @@ class RefundRiwayatController extends Controller
             'nominal_refund' => (int) $percobaan->nominal_refund,
             'status_percobaan' => $percobaan->status_percobaan,
             'referensi_gateway' => $percobaan->referensi_gateway,
-            'metode_refund' => $respons['metode_refund'] ?? null,
             'catatan' => $respons['catatan'] ?? $percobaan->pesan_error,
-            'dicatat_oleh' => $respons['dicatat_oleh'] ?? null,
-            'bukti_tersedia' => $tersedia,
-            'url_bukti' => $tersedia
-                ? route($downloadRoute, ['id_percobaan_refund' => $percobaan->id_percobaan_refund])
-                : null,
             'dimulai_pada' => $percobaan->dimulai_pada,
             'selesai_pada' => $percobaan->selesai_pada,
         ];
     }
 
-    private function detailRefund(Refund $refund, string $downloadRoute): array
+    private function detailRefund(Refund $refund): array
     {
         $refund->loadMissing([
             'pesanan.pengguna',
@@ -88,79 +76,11 @@ class RefundRiwayatController extends Controller
             'riwayat_percobaan' => $refund->percobaanRefund
                 ->sortBy('dimulai_pada')
                 ->values()
-                ->map(fn (PercobaanRefund $percobaan) => $this->formatPercobaan($percobaan, $downloadRoute))
+                ->map(fn (PercobaanRefund $percobaan) => $this->formatPercobaan($percobaan))
                 ->all(),
         ];
     }
 
-
-    /**
-     * Preview bukti refund hanya untuk pelanggan pemilik pesanan.
-     */
-    public function previewBuktiPelanggan(Request $request, int $id_percobaan_refund)
-    {
-        return $this->buktiPelanggan($request, $id_percobaan_refund, true);
-    }
-
-    /**
-     * Download bukti refund hanya untuk pelanggan pemilik pesanan.
-     */
-    public function downloadBuktiPelanggan(Request $request, int $id_percobaan_refund)
-    {
-        return $this->buktiPelanggan($request, $id_percobaan_refund, false);
-    }
-
-    private function buktiPelanggan(Request $request, int $id_percobaan_refund, bool $preview)
-    {
-        $pengguna = $request->user();
-        abort_unless(
-            $pengguna && $pengguna->status_aktif && $pengguna->peran === 'pelanggan',
-            403,
-            'Akses khusus pelanggan aktif.'
-        );
-
-        $percobaan = PercobaanRefund::query()
-            ->whereHas('refund', function ($query) use ($pengguna) {
-                $query->where('jenis_refund', 'retur')
-                    ->whereHas('retur.pesanan', function ($pesanan) use ($pengguna) {
-                        $pesanan->where('id_pengguna', $pengguna->id_pengguna);
-                    });
-            })
-            ->findOrFail($id_percobaan_refund);
-
-        $respons = is_array($percobaan->respons_gateway)
-            ? $percobaan->respons_gateway
-            : [];
-        $path = $respons['bukti_path'] ?? null;
-
-        abort_unless(
-            is_string($path)
-                && str_starts_with($path, 'refund-manual/')
-                && Storage::disk('local')->exists($path),
-            404,
-            'Bukti refund tidak ditemukan.'
-        );
-
-        $disk = Storage::disk('local');
-        $absolutePath = $disk->path($path);
-        $mime = mime_content_type($absolutePath) ?: 'application/octet-stream';
-        abort_unless(
-            in_array($mime, ['image/jpeg', 'image/png', 'application/pdf'], true),
-            415,
-            'Format bukti refund tidak dapat ditampilkan.'
-        );
-
-        if ($preview) {
-            return response()->file($absolutePath, [
-                'Content-Type' => $mime,
-                'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
-                'X-Content-Type-Options' => 'nosniff',
-                'Cache-Control' => 'private, no-store, max-age=0',
-            ]);
-        }
-
-        return response()->download($absolutePath, basename($path));
-    }
 
     /**
      * Daftar riwayat refund untuk Flutter Mitra.
@@ -185,7 +105,7 @@ class RefundRiwayatController extends Controller
         $paginator = $query->paginate($data['per_page'] ?? 20);
 
         $paginator->getCollection()->transform(
-            fn (Refund $refund) => $this->detailRefund($refund, 'mitra.refund.bukti')
+            fn (Refund $refund) => $this->detailRefund($refund)
         );
 
         return response()->json([
@@ -206,7 +126,7 @@ class RefundRiwayatController extends Controller
 
         return response()->json([
             'message' => 'Detail refund berhasil diambil.',
-            'data' => $this->detailRefund($refund, 'mitra.refund.bukti'),
+            'data' => $this->detailRefund($refund),
         ]);
     }
 
@@ -270,47 +190,5 @@ class RefundRiwayatController extends Controller
         return view('admin.refund.show', compact('refund'));
     }
 
-    /**
-     * Bukti hanya dapat diunduh setelah memastikan percobaan terkait refund retur.
-     */
-    public function downloadBuktiMitra(Request $request, int $id_percobaan_refund)
-    {
-        $this->pastikanMitra($request);
 
-        return $this->downloadBukti($id_percobaan_refund);
-    }
-
-    /**
-     * Middleware admin melindungi route unduh bukti.
-     */
-    public function downloadBuktiAdmin(int $id_percobaan_refund)
-    {
-        return $this->downloadBukti($id_percobaan_refund);
-    }
-
-    private function downloadBukti(int $id_percobaan_refund)
-    {
-        $percobaan = PercobaanRefund::query()
-            ->findOrFail($id_percobaan_refund);
-
-        $respons = is_array($percobaan->respons_gateway)
-            ? $percobaan->respons_gateway
-            : [];
-        $path = $respons['bukti_path'] ?? null;
-
-        abort_unless(
-            is_string($path)
-                && str_starts_with($path, 'refund-manual/')
-                && Storage::disk('local')->exists($path),
-            404,
-            'Bukti refund tidak ditemukan.'
-        );
-
-        $disk = Storage::disk('local');
-
-        return response()->download(
-            $disk->path($path),
-            basename($path)
-        );
-    }
 }

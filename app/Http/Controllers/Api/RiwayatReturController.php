@@ -49,7 +49,7 @@ class RiwayatReturController extends Controller
             ->firstOrFail();
 
         // Jangan mengirim respons gateway atau path penyimpanan privat ke aplikasi.
-        // Pelanggan menerima metadata refund dan URL endpoint yang memeriksa kepemilikan.
+        // Pelanggan hanya menerima metadata status dan riwayat percobaan refund.
         $riwayatRefund = $retur->refund->map(function ($refund) {
             return [
                 'id_refund' => $refund->id_refund,
@@ -67,25 +67,12 @@ class RiwayatReturController extends Controller
                         $respons = is_array($percobaan->respons_gateway)
                             ? $percobaan->respons_gateway
                             : [];
-                        $path = $respons['bukti_path'] ?? null;
-                        $tersedia = is_string($path)
-                            && str_starts_with($path, 'refund-manual/')
-                            && \Illuminate\Support\Facades\Storage::disk('local')->exists($path);
-
                         return [
                             'id_percobaan_refund' => $percobaan->id_percobaan_refund,
                             'nominal_refund' => (int) $percobaan->nominal_refund,
                             'status_percobaan' => $percobaan->status_percobaan,
                             'referensi_gateway' => $percobaan->referensi_gateway,
-                            'metode_refund' => $respons['metode_refund'] ?? null,
                             'catatan' => $respons['catatan'] ?? $percobaan->pesan_error,
-                            'bukti_tersedia' => $tersedia,
-                            'url_bukti_preview' => $tersedia
-                                ? route('pelanggan.refund.bukti.preview', ['id_percobaan_refund' => $percobaan->id_percobaan_refund])
-                                : null,
-                            'url_bukti_download' => $tersedia
-                                ? route('pelanggan.refund.bukti', ['id_percobaan_refund' => $percobaan->id_percobaan_refund])
-                                : null,
                             'dimulai_pada' => $percobaan->dimulai_pada,
                             'selesai_pada' => $percobaan->selesai_pada,
                         ];

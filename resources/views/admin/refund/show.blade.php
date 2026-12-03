@@ -58,14 +58,6 @@
             }
             .refund-detail-page .refund-table td { vertical-align: middle; }
             .refund-detail-page .refund-note { min-width: 170px; max-width: 300px; white-space: normal; overflow-wrap: anywhere; }
-            .refund-detail-page .refund-form-intro { max-width: 850px; }
-            .refund-detail-page .refund-form-grid { align-items: start; }
-            .refund-detail-page .refund-form-grid .form-label { font-weight: 600; }
-            .refund-detail-page .refund-form-actions {
-                display: flex; justify-content: flex-end; border-top: 1px solid var(--tblr-border-color, #e6e8eb);
-                padding-top: 1rem; margin-top: 1.25rem;
-            }
-            .refund-detail-page [hidden] { display: none !important; }
             @media (max-width: 767.98px) {
                 .refund-detail-page .refund-heading { align-items: flex-start; }
                 .refund-detail-page .refund-heading .btn { width: 100%; }
@@ -74,7 +66,6 @@
                 }
                 .refund-detail-page .refund-info-list dd { margin-bottom: .65rem; }
                 .refund-detail-page .refund-info-list dt { margin-top: .25rem; }
-                .refund-detail-page .refund-form-actions .btn { width: 100%; }
             }
         </style>
 
@@ -214,17 +205,12 @@
                             <th>Status</th>
                             <th>Referensi</th>
                             <th>Catatan</th>
-                            <th>Bukti</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($percobaanRefund as $percobaan)
                             @php
                                 $respons = is_array($percobaan->respons_gateway) ? $percobaan->respons_gateway : [];
-                                $pathBukti = $respons['bukti_path'] ?? null;
-                                $buktiAda = is_string($pathBukti)
-                                    && str_starts_with($pathBukti, 'refund-manual/')
-                                    && \Illuminate\Support\Facades\Storage::disk('local')->exists($pathBukti);
                                 $statusPercobaanClass = match ($percobaan->status_percobaan) {
                                     'berhasil' => 'bg-success-lt',
                                     'gagal' => 'bg-danger-lt',
@@ -239,17 +225,10 @@
                                 <td><span class="badge {{ $statusPercobaanClass }}">{{ ucfirst(str_replace('_', ' ', $percobaan->status_percobaan)) }}</span></td>
                                 <td class="text-break">{{ $percobaan->referensi_gateway ?: '-' }}</td>
                                 <td class="refund-note">{{ $respons['catatan'] ?? $percobaan->pesan_error ?? '-' }}</td>
-                                <td>
-                                    @if ($buktiAda)
-                                        <a href="{{ route('admin.refund.bukti', $percobaan->id_percobaan_refund) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Lihat / Unduh</a>
-                                    @else
-                                        <span class="text-secondary">-</span>
-                                    @endif
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-secondary py-4">Belum ada percobaan refund.</td>
+                                <td colspan="6" class="text-center text-secondary py-4">Belum ada percobaan refund.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -257,82 +236,5 @@
             </div>
         </div>
 
-        @if ((($refund->jenis_refund === 'retur' && $refund->retur?->status_retur === 'sedang_diperiksa') || $refund->jenis_refund === 'pembatalan_operasional') && in_array($refund->status_refund, ['menunggu_diproses', 'gagal', 'perlu_diproses_ulang'], true))
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Catat Hasil Refund Manual</h3>
-                </div>
-                <div class="card-body">
-                    <p class="text-secondary refund-form-intro">
-                        Catat hasil setelah pengembalian dana benar-benar dilakukan. Jangan tandai berhasil sebelum dana dikirim.
-                        Untuk hasil berhasil, bukti refund wajib dilampirkan.
-                    </p>
-                    <form method="POST" action="{{ route('admin.refund.manual', $refund->id_refund) }}" enctype="multipart/form-data">
-                        @csrf
-                        <div class="row g-3 refund-form-grid">
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <label for="hasil" class="form-label">Hasil</label>
-                                <select id="hasil" name="hasil" class="form-select" required>
-                                    <option value="berhasil" @selected(old('hasil', 'berhasil') === 'berhasil')>Berhasil</option>
-                                    <option value="gagal" @selected(old('hasil') === 'gagal')>Gagal</option>
-                                </select>
-                            </div>
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <label for="metode_refund" class="form-label">Metode Refund</label>
-                                <select id="metode_refund" name="metode_refund" class="form-select" required>
-                                    <option value="midtrans_dashboard" @selected(old('metode_refund', 'midtrans_dashboard') === 'midtrans_dashboard')>Midtrans Dashboard</option>
-                                    <option value="transfer_bank" @selected(old('metode_refund') === 'transfer_bank')>Transfer Bank</option>
-                                    <option value="lainnya" @selected(old('metode_refund') === 'lainnya')>Metode Lainnya</option>
-                                </select>
-                            </div>
-                            <div class="col-12 col-xl-4" id="referensi-wrapper">
-                                <label for="referensi_transaksi" class="form-label">Referensi Transaksi</label>
-                                <input id="referensi_transaksi" name="referensi_transaksi" class="form-control" maxlength="100" value="{{ old('referensi_transaksi') }}">
-                            </div>
-                            <div class="col-12 col-md-6" id="bukti-wrapper">
-                                <label for="bukti_refund" class="form-label">Bukti Refund (JPG/PNG/PDF, maks. 10 MB)</label>
-                                <input id="bukti_refund" type="file" name="bukti_refund" class="form-control" accept=".jpg,.jpeg,.png,.pdf">
-                            </div>
-                            <div class="col-12 col-md-6" id="catatan-wrapper">
-                                <label for="catatan" class="form-label">Catatan Kegagalan</label>
-                                <textarea id="catatan" name="catatan" class="form-control" rows="3" maxlength="2000">{{ old('catatan') }}</textarea>
-                            </div>
-                        </div>
-                        <div class="refund-form-actions">
-                            <button type="submit" class="btn btn-primary" onclick="return confirm('Pastikan hasil refund sesuai kondisi transaksi sebenarnya. Lanjutkan pencatatan?')">
-                                Simpan Hasil Refund
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        @endif
     </div>
-
-    <script>
-        (() => {
-            const hasil = document.getElementById('hasil');
-            const buktiWrapper = document.getElementById('bukti-wrapper');
-            const referensiWrapper = document.getElementById('referensi-wrapper');
-            const catatanWrapper = document.getElementById('catatan-wrapper');
-            const bukti = document.getElementById('bukti_refund');
-            const referensi = document.getElementById('referensi_transaksi');
-            const catatan = document.getElementById('catatan');
-
-            if (!hasil) return;
-
-            const sinkronkan = () => {
-                const berhasil = hasil.value === 'berhasil';
-                buktiWrapper.hidden = !berhasil;
-                referensiWrapper.hidden = !berhasil;
-                catatanWrapper.hidden = berhasil;
-                bukti.required = berhasil;
-                referensi.required = berhasil;
-                catatan.required = !berhasil;
-            };
-
-            hasil.addEventListener('change', sinkronkan);
-            sinkronkan();
-        })();
-    </script>
 @endsection

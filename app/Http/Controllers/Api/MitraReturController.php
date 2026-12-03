@@ -7,7 +7,6 @@ use App\Models\Notifikasi;
 use App\Models\Retur;
 use App\Models\RiwayatAktivitasTransaksi;
 use App\Services\RefundReturCalculationService;
-use App\Services\ManualRefundService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -336,7 +335,7 @@ class MitraReturController extends Controller
             $retur->save();
 
             // Setelah pemeriksaan barang selesai, Laravel menghitung nominal
-            // refund dan menyiapkan catatan refund manual tanpa memanggil Midtrans.
+            // refund dan menyiapkan data refund untuk diproses melalui Midtrans.
             $hasilRefund = $refundService->hitungDanCatat($retur, $aktor);
 
             RiwayatAktivitasTransaksi::create([
@@ -358,7 +357,7 @@ class MitraReturController extends Controller
                 'judul' => 'Pemeriksaan barang retur selesai',
                 'pesan' => 'Mitra telah memeriksa barang retur ' . $retur->nomor_retur
                     . '. Nominal refund yang dihitung: Rp' . number_format($hasilRefund['nominal_refund'], 0, ',', '.')
-                    . '. Pengembalian dana sedang menunggu diproses secara manual.',
+                    . '. Pengembalian dana siap diproses secara otomatis melalui Midtrans.',
                 'jenis' => 'retur',
                 'jenis_referensi' => 'retur',
                 'id_referensi' => $retur->id_retur,
@@ -370,7 +369,7 @@ class MitraReturController extends Controller
         });
 
         return response()->json([
-            'message' => 'Pemeriksaan barang retur berhasil dicatat. Nominal refund telah dihitung dan disiapkan untuk proses manual.',
+            'message' => 'Pemeriksaan barang retur berhasil dicatat. Nominal refund telah dihitung dan siap diproses melalui Midtrans.',
             'data' => $retur,
             'refund' => [
                 'nominal_total' => $retur->nominal_pengembalian,
@@ -380,37 +379,6 @@ class MitraReturController extends Controller
         ]);
     }
 
-
-    /**
-     * Mencatat hasil refund yang sudah dilakukan secara manual oleh Mitra.
-     * Admin Website menggunakan service yang sama melalui route web.
-     */
-    public function catatRefundManual(Request $request, int $id_refund, ManualRefundService $manualRefundService)
-    {
-        $this->pastikanMitra($request);
-
-        $data = $request->validate([
-            'hasil' => ['required', 'in:berhasil,gagal'],
-            'metode_refund' => ['required', 'in:midtrans_dashboard,transfer_bank,lainnya'],
-            'referensi_transaksi' => ['required_if:hasil,berhasil', 'nullable', 'string', 'max:100'],
-            'catatan' => ['required_if:hasil,gagal', 'nullable', 'string', 'min:5', 'max:2000'],
-            'bukti_refund' => ['required_if:hasil,berhasil', 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:10240'],
-        ]);
-
-        $hasil = $manualRefundService->catatHasil(
-            $id_refund,
-            $request->user(),
-            $data,
-            $request->file('bukti_refund')
-        );
-
-        return response()->json([
-            'message' => $data['hasil'] === 'berhasil'
-                ? 'Hasil refund manual berhasil dicatat.'
-                : 'Kegagalan percobaan refund manual berhasil dicatat. Refund dapat ditindaklanjuti atau dicoba kembali.',
-            'data' => $hasil,
-        ]);
-    }
 
     /**
      * Mitra menyetujui atau menolak pengajuan retur pelanggan.

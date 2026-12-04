@@ -224,3 +224,47 @@ body {
     font-weight: 600;
     letter-spacing: .015em;
 }
+
+/* ===== Pagination universal (Tabler) ===== */
+.pagination-wrapper {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.pagination .page-link {
+    min-width: 2.25rem;
+    height: 2.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #F7941D;
+    border-color: #F7941D;
+    color: #fff;
+}
+
+.pagination .page-link:hover {
+    color: #F7941D;
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: .5;
+}
+
+/* Footer kartu: info jumlah data di kiri, pagination di kanan */
+.card-footer.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 575.98px) {
+    .card-footer.table-footer,
+    .pagination-wrapper {
+        justify-content: center;
+    }
+}

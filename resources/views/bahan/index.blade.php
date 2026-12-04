@@ -28,7 +28,7 @@
     <div class="bahan-page">
         <section class="bahan-wrap">
 
-            {{-- ===== JUDUL ===== --}}
+            {{--  JUDUL  --}}
             <div class="bahan-head">
                 <a href="{{ url('/') }}" class="bahan-back" aria-label="Kembali ke beranda">&larr;</a>
                 <div>
@@ -37,14 +37,14 @@
                 </div>
             </div>
 
-            {{-- ===== PERHATIAN ALERGI ===== --}}
+            {{--  PERHATIAN ALERGI  --}}
             <div class="bahan-alergi">
                 Perhatian alergi: berdasarkan bahan yang tercantum, Kaldu Jamur mengandung soya,
                 Kecap Jamur mengandung wijen, Mie Instan mengandung telur, dan Kaldu MPASI mengandung udang.
                 Daftar ini belum tentu lengkap, selalu periksa label kemasan.
             </div>
 
-            {{-- ===== DAFTAR PRODUK ===== --}}
+            {{--  DAFTAR PRODUK  --}}
             <div class="bahan-grid">
                 @foreach ($daftarBahan as $b)
                     <article class="bahan-card">
